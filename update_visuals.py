@@ -45,6 +45,39 @@ FALLBACK_STATS = {
         ("Java", 1),
         ("Jupyter Notebook", 1),
     ],
+    "total_contributions": 433,
+    "active_days": 95,
+    "recent_contributions": [
+        {"date": "2026-10-30", "count": 1}, {"date": "2026-10-31", "count": 0},
+        {"date": "2026-11-01", "count": 0}, {"date": "2026-11-02", "count": 1},
+        {"date": "2026-11-03", "count": 0}, {"date": "2026-11-04", "count": 0},
+        {"date": "2026-11-05", "count": 0}, {"date": "2026-11-06", "count": 10},
+        {"date": "2026-11-07", "count": 2}, {"date": "2026-11-08", "count": 10},
+        {"date": "2026-11-09", "count": 85}, {"date": "2026-11-10", "count": 37},
+        {"date": "2026-11-11", "count": 16}, {"date": "2026-11-12", "count": 9},
+        {"date": "2026-11-13", "count": 58}, {"date": "2026-11-14", "count": 6},
+        {"date": "2026-11-15", "count": 10}, {"date": "2026-11-16", "count": 5},
+        {"date": "2026-11-17", "count": 5}, {"date": "2026-11-18", "count": 5},
+        {"date": "2026-11-19", "count": 5}, {"date": "2026-11-20", "count": 5},
+        {"date": "2026-11-21", "count": 6}, {"date": "2026-11-22", "count": 5},
+        {"date": "2026-11-23", "count": 4}, {"date": "2026-11-24", "count": 19},
+        {"date": "2026-11-25", "count": 8}, {"date": "2026-11-26", "count": 27},
+        {"date": "2026-11-27", "count": 1}, {"date": "2026-11-28", "count": 0},
+        {"date": "2026-11-29", "count": 2},
+    ],
+    "leetcode": {
+        "username": "yunuzcodes",
+        "current_streak": 11,
+        "longest_streak": 11,
+        "total_active_days": 45,
+        "ranking": 1012913,
+        "all_solved": 177,
+        "total_submissions": 185,
+        "easy": 47,
+        "medium": 94,
+        "hard": 36,
+        "recent_30": [],
+    },
 }
 
 THEMES = {
@@ -114,6 +147,107 @@ def _request_json(url: str, *, headers: dict[str, str], body: dict | None = None
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _scrape_public_contributions() -> tuple[int | None, list[dict]]:
+    req = urllib.request.Request(
+        f"https://github.com/users/{USERNAME}/contributions",
+        headers={"User-Agent": "itsyunus-profile-updater"},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        raw = resp.read().decode("utf-8")
+
+    counts_by_id: dict[str, int] = {}
+    for m in re.finditer(r'<tool-tip[^>]*for="(contribution-day-component-[^"]+)"[^>]*>(.*?)</tool-tip>', raw, re.S):
+        tip = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        hit = re.match(r"(\d+)\s+contributions?", tip)
+        counts_by_id[m.group(1)] = int(hit.group(1)) if hit else 0
+
+    days = []
+    for m in re.finditer(r"<td\b([^>]*)>", raw):
+        attrs = m.group(1)
+        dm = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', attrs)
+        if not dm:
+            continue
+        im = re.search(r'id="(contribution-day-component-[^"]+)"', attrs)
+        lm = re.search(r'data-level="(\d)"', attrs)
+        cnt = counts_by_id.get(im.group(1), int(lm.group(1)) if lm else 0) if im else (int(lm.group(1)) if lm else 0)
+        days.append({"date": dm.group(1), "count": cnt})
+
+    days.sort(key=lambda d: d["date"])
+    hm = re.search(r"(\d[\d,]*)\s+contributions?\s+in\s+the\s+last\s+year", raw)
+    total = int(hm.group(1).replace(",", "")) if hm else (sum(d["count"] for d in days) if days else None)
+    return total, days
+
+
+def fetch_leetcode_stats(fallback: dict) -> dict:
+    lc = dict(fallback)
+    try:
+        year = dt.date.today().year
+        res = _request_json(
+            "https://leetcode.com/graphql",
+            headers={
+                "Content-Type": "application/json",
+                "Referer": "https://leetcode.com/yunuzcodes/",
+                "User-Agent": "itsyunus-profile-updater",
+            },
+            body={
+                "operationName": "userProfileCalendar",
+                "variables": {"username": "yunuzcodes", "year": year},
+                "query": """
+                  query userProfileCalendar($username: String!, $year: Int) {
+                    matchedUser(username: $username) {
+                      profile { ranking }
+                      submitStatsGlobal { acSubmissionNum { difficulty count submissions } }
+                      userCalendar(year: $year) { streak totalActiveDays submissionCalendar }
+                    }
+                  }
+                """,
+            },
+        )
+        matched = (res.get("data") or {}).get("matchedUser") or {}
+        cal = matched.get("userCalendar")
+        if not cal:
+            return lc
+
+        raw_cal = json.loads(cal.get("submissionCalendar") or "{}")
+        by_date = {
+            dt.datetime.fromtimestamp(int(ts), dt.timezone.utc).date(): int(cnt)
+            for ts, cnt in raw_cal.items()
+        }
+        dates = sorted(by_date)
+        longest = cur = 0
+        prev = None
+        for d in dates:
+            if by_date[d] > 0:
+                cur = cur + 1 if (prev is not None and (d - prev).days == 1) else 1
+                longest = max(longest, cur)
+                prev = d
+        today = dt.datetime.now(dt.timezone.utc).date()
+        recent_30 = [
+            {"date": (today - dt.timedelta(days=offset)).isoformat(), "count": by_date.get(today - dt.timedelta(days=offset), 0)}
+            for offset in range(29, -1, -1)
+        ]
+        ac_map = {item["difficulty"]: item for item in (matched.get("submitStatsGlobal") or {}).get("acSubmissionNum", [])}
+        current_streak = int(cal.get("streak") or 0)
+        lc.update(
+            {
+                "username": "yunuzcodes",
+                "current_streak": current_streak,
+                "longest_streak": max(longest, current_streak),
+                "total_active_days": int(cal.get("totalActiveDays") or 0),
+                "ranking": int((matched.get("profile") or {}).get("ranking") or 0),
+                "all_solved": int((ac_map.get("All") or {}).get("count") or 0),
+                "total_submissions": int((ac_map.get("All") or {}).get("submissions") or 0),
+                "easy": int((ac_map.get("Easy") or {}).get("count") or 0),
+                "medium": int((ac_map.get("Medium") or {}).get("count") or 0),
+                "hard": int((ac_map.get("Hard") or {}).get("count") or 0),
+                "recent_30": recent_30,
+            }
+        )
+    except Exception:
+        pass
+    return lc
+
+
 def fetch_github_stats() -> dict:
     stats = dict(FALLBACK_STATS)
     if CACHE_PATH.exists():
@@ -122,6 +256,8 @@ def fetch_github_stats() -> dict:
             stats.update(cached)
         except Exception:
             pass
+
+    stats["leetcode"] = fetch_leetcode_stats(stats.get("leetcode") or FALLBACK_STATS["leetcode"])
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
     year = dt.date.today().year
@@ -147,6 +283,15 @@ def fetch_github_stats() -> dict:
               totalCommitContributions
               commitContributionsByRepository(maxRepositories: 100) {
                 repository { nameWithOwner }
+              }
+              contributionCalendar {
+                totalContributions
+                weeks {
+                  contributionDays {
+                    date
+                    contributionCount
+                  }
+                }
               }
             }
           }
@@ -176,6 +321,12 @@ def fetch_github_stats() -> dict:
                         if lang:
                             lang_counts[lang] += 1
                 cc = user["contributionsCollection"]
+                cal = cc.get("contributionCalendar") or {}
+                days = [
+                    {"date": d["date"], "count": int(d["contributionCount"])}
+                    for w in cal.get("weeks", [])
+                    for d in w.get("contributionDays", [])
+                ]
                 stats.update(
                     {
                         "total_stars": stars,
@@ -187,6 +338,9 @@ def fetch_github_stats() -> dict:
                         "public_repos": public_repos,
                         "languages_by_repo": lang_counts.most_common(5),
                         "all_repo_languages": lang_counts.most_common(),
+                        "total_contributions": int(cal.get("totalContributions") or stats["total_contributions"]),
+                        "active_days": sum(1 for d in days if d["count"] > 0) or stats["active_days"],
+                        "recent_contributions": days[-31:] if days else stats["recent_contributions"],
                     }
                 )
                 CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -195,7 +349,7 @@ def fetch_github_stats() -> dict:
         except Exception:
             pass
 
-    # Public REST fallback (updates public repo count, stars, and language distribution)
+    # Public REST + calendar fallback
     try:
         headers = {
             "User-Agent": "itsyunus-profile-updater",
@@ -220,6 +374,18 @@ def fetch_github_stats() -> dict:
     except Exception:
         pass
 
+    try:
+        total, days = _scrape_public_contributions()
+        if days:
+            stats["recent_contributions"] = days[-31:]
+            stats["active_days"] = sum(1 for d in days if d["count"] > 0)
+        if total is not None:
+            stats["total_contributions"] = total
+    except Exception:
+        pass
+
+    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CACHE_PATH.write_text(json.dumps(stats, indent=2), encoding="utf-8")
     return stats
 
 
@@ -641,8 +807,7 @@ def build_telemetry(stats: dict) -> None:
     )
 
 
-def build_github_stats(stats: dict) -> None:
-    style = """    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill:var(--ink); }
+PANEL_STYLE = """    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill:var(--ink); }
     .panel,.rule,.bar { fill:none; stroke:var(--ink); stroke-width:1; }
     .fill { fill:var(--ink); }
     .grow { transform:scaleX(0); transform-box:fill-box; transform-origin:left center; animation:grow .8s cubic-bezier(.2,.7,.2,1) forwards; }
@@ -650,6 +815,8 @@ def build_github_stats(stats: dict) -> None:
     @keyframes grow { to { transform:scaleX(1); } }
     @media (prefers-reduced-motion:reduce) { .grow { animation:none; transform:scaleX(1); } }"""
 
+
+def build_github_stats(stats: dict) -> None:
     langs = stats.get("languages_by_repo") or FALLBACK_STATS["languages_by_repo"]
     max_lang = max((c for _, c in langs), default=1) or 1
     lang_rows = []
@@ -672,13 +839,11 @@ def build_github_stats(stats: dict) -> None:
         ("TOTAL ISSUES", stats["total_issues"]),
         ("CONTRIBUTED TO", stats["contributed_to"]),
     ]
-    stat_lines = []
-    for idx, (label, val) in enumerate(left_rows):
-        y = 110 + idx * 36
-        stat_lines.append(
-            f'    <text x="52" y="{y}" font-size="11" letter-spacing="1">{label}</text>'
-            f'<text x="436" y="{y}" font-size="13" text-anchor="end">{val}</text>'
-        )
+    stat_lines = [
+        f'    <text x="52" y="{110 + idx * 36}" font-size="11" letter-spacing="1">{label}</text>'
+        f'<text x="436" y="{110 + idx * 36}" font-size="13" text-anchor="end">{val}</text>'
+        for idx, (label, val) in enumerate(left_rows)
+    ]
 
     body = "\n".join(
         [
@@ -696,7 +861,164 @@ def build_github_stats(stats: dict) -> None:
             "  </g>",
         ]
     )
-    write_dual("github-stats.svg", "0 0 1000 310", "GitHub statistics and repository languages", style, body)
+    write_dual("github-stats.svg", "0 0 1000 310", "GitHub statistics and repository languages", PANEL_STYLE, body)
+
+
+def build_activity(stats: dict) -> None:
+    style = PANEL_STYLE + """
+    .grid { stroke:var(--ink); stroke-width:1; opacity:.18; stroke-dasharray:3 5; }
+    .line { stroke:var(--ink); stroke-width:1.8; fill:none; stroke-dasharray:1800; stroke-dashoffset:1800; animation:draw 1.8s cubic-bezier(.4,0,.2,1) forwards; }
+    .area { fill:var(--ink); opacity:.11; }
+    .pt { fill:var(--ink); opacity:0; animation:fade .4s ease 1.1s forwards; }
+    .pulse { animation:pulse 2.2s ease-in-out infinite; }
+    .ring { transform-box:fill-box; transform-origin:center; animation:ring 2.2s ease-out infinite; }
+    @keyframes draw { to { stroke-dashoffset:0; } }
+    @keyframes fade { to { opacity:1; } }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes ring { 0%{transform:scale(.4);opacity:.85} 80%,100%{transform:scale(2.8);opacity:0} }
+    @media (prefers-reduced-motion:reduce) {
+      .line,.pt,.pulse,.ring { animation:none; }
+      .line{stroke-dashoffset:0} .pt{opacity:1} .ring{opacity:0}
+    }"""
+
+    days = (stats.get("recent_contributions") or FALLBACK_STATS["recent_contributions"])[-31:]
+    max_val = max((d["count"] for d in days), default=1) or 1
+    # Round ceiling to clean multiple of 5 or 10 for tidy y-axis ticks
+    y_max = max(5, ((max_val + 4) // 5) * 5)
+    y_mid = y_max // 2
+
+    x0, x1 = 88.0, 936.0
+    y_top, y_bot = 98.0, 214.0
+    step = (x1 - x0) / max(1, len(days) - 1)
+    pts = []
+    for idx, d in enumerate(days):
+        x = x0 + idx * step
+        y = y_bot - (d["count"] / y_max) * (y_bot - y_top)
+        pts.append((x, y, d))
+
+    line_d = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y, _ in pts)
+    area_d = f"{line_d} L {pts[-1][0]:.1f} {y_bot:.1f} L {pts[0][0]:.1f} {y_bot:.1f} Z"
+    dots = "\n".join(
+        f'    <circle class="pt" cx="{x:.1f}" cy="{y:.1f}" r="2.2"/>'
+        for x, y, d in pts[:-1]
+        if d["count"] > 0
+    )
+    lx, ly, _ = pts[-1]
+    tick_indices = sorted({0, len(days) // 4, len(days) // 2, (3 * len(days)) // 4, len(days) - 1})
+    x_ticks = []
+    for i in tick_indices:
+        anchor = "start" if i == 0 else ("end" if i == len(days) - 1 else "middle")
+        label = "TODAY" if i == len(days) - 1 else days[i]["date"][5:]
+        x_ticks.append(
+            f'    <text x="{pts[i][0]:.1f}" y="238" font-size="9.5" letter-spacing="1" text-anchor="{anchor}" opacity=".75">{esc(label)}</text>'
+        )
+
+    total_c = stats.get("total_contributions", 433)
+    active_d = stats.get("active_days", 95)
+    body = "\n".join(
+        [
+            '  <rect class="panel" x="24" y="20" width="952" height="245" rx="2"/>',
+            '  <g class="mono">',
+            '    <text x="52" y="56" font-size="15" font-weight="700" letter-spacing="2">CONTRIBUTION TELEMETRY</text>',
+            f'    <text x="948" y="56" font-size="10.5" letter-spacing="1.5" text-anchor="end" opacity=".8">{total_c} CONTRIBUTIONS · {active_d} ACTIVE DAYS</text>',
+            '    <line class="rule" x1="52" y1="70" x2="948" y2="70"/>',
+            f'    <line class="grid" x1="88" y1="{y_top:.1f}" x2="936" y2="{y_top:.1f}"/>',
+            f'    <line class="grid" x1="88" y1="{(y_top + y_bot) / 2:.1f}" x2="936" y2="{(y_top + y_bot) / 2:.1f}"/>',
+            f'    <line class="rule" x1="88" y1="{y_bot:.1f}" x2="936" y2="{y_bot:.1f}" opacity=".6"/>',
+            f'    <text x="76" y="{y_top + 4:.1f}" font-size="9.5" text-anchor="end" opacity=".7">{y_max}</text>',
+            f'    <text x="76" y="{(y_top + y_bot) / 2 + 4:.1f}" font-size="9.5" text-anchor="end" opacity=".7">{y_mid}</text>',
+            f'    <text x="76" y="{y_bot + 4:.1f}" font-size="9.5" text-anchor="end" opacity=".7">0</text>',
+            f'    <path class="area" d="{area_d}"/>',
+            f'    <path class="line" d="{line_d}"/>',
+            dots,
+            f'    <circle class="ring" cx="{lx:.1f}" cy="{ly:.1f}" r="4.5" stroke="var(--ink)" fill="none"/>',
+            f'    <circle class="pulse" cx="{lx:.1f}" cy="{ly:.1f}" r="3.5" fill="var(--ink)"/>',
+            *x_ticks,
+            "  </g>",
+        ]
+    )
+    write_dual("activity.svg", "0 0 1000 285", "GitHub contribution activity over the last 31 days", style, body)
+
+
+def build_leetcode(stats: dict) -> None:
+    style = PANEL_STYLE + """
+    .pulse { animation:pulse 2.2s ease-in-out infinite; }
+    .ring { transform-box:fill-box; transform-origin:center; animation:ring 2.2s ease-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes ring { 0%{transform:scale(.4);opacity:.8} 80%,100%{transform:scale(2.6);opacity:0} }
+    @media (prefers-reduced-motion:reduce) { .pulse,.ring{animation:none} .ring{opacity:0} }"""
+
+    lc = stats.get("leetcode") or FALLBACK_STATS["leetcode"]
+    rank_str = f"#{lc['ranking']:,}" if lc.get("ranking") else "—"
+    left_rows = [
+        ("CURRENT STREAK", f"{lc['current_streak']} DAYS"),
+        ("LONGEST STREAK", f"{lc['longest_streak']} DAYS"),
+        ("ACTIVE DAYS", str(lc["total_active_days"])),
+        ("TOTAL SOLVED", str(lc["all_solved"])),
+        ("GLOBAL RANKING", rank_str),
+    ]
+    stat_lines = [
+        f'    <text x="52" y="{110 + idx * 36}" font-size="11" letter-spacing="1">{label}</text>'
+        f'<text x="436" y="{110 + idx * 36}" font-size="13" text-anchor="end">{esc(val)}</text>'
+        for idx, (label, val) in enumerate(left_rows)
+    ]
+
+    diff_rows = [
+        ("EASY", lc["easy"]),
+        ("MEDIUM", lc["medium"]),
+        ("HARD", lc["hard"]),
+    ]
+    total_solved = max(1, int(lc.get("all_solved") or 1))
+    diff_lines = []
+    for idx, (label, count) in enumerate(diff_rows):
+        y_text = 105 + idx * 36
+        y_bar = 94 + idx * 36
+        fill_w = max(12, round((count / total_solved) * 230))
+        cls = "fill grow" if idx == 0 else f"fill grow g{idx+1}"
+        diff_lines.append(
+            f'    <text x="548" y="{y_text}" font-size="10">{label}</text>'
+            f'<rect class="bar" x="635" y="{y_bar}" width="230" height="12"/>'
+            f'<rect class="{cls}" x="635" y="{y_bar}" width="{fill_w}" height="12"/>'
+            f'<text x="948" y="{y_text}" font-size="12" text-anchor="end">{count}</text>'
+        )
+
+    # 30-day submission bar strip inside right panel bottom
+    recent = lc.get("recent_30") or []
+    if len(recent) < 30:
+        recent = ([{"date": "", "count": 0}] * (30 - len(recent))) + recent
+    max_sub = max((d["count"] for d in recent), default=1) or 1
+    strip_bars = []
+    for idx, item in enumerate(recent[-30:]):
+        x = 548 + idx * 13.4
+        c = item["count"]
+        h = 4 if c == 0 else max(7, round((c / max_sub) * 24))
+        opacity = ".22" if c == 0 else "1"
+        strip_bars.append(
+            f'    <rect x="{x:.1f}" y="{266 - h}" width="9" height="{h}" fill="var(--ink)" opacity="{opacity}"/>'
+        )
+
+    body = "\n".join(
+        [
+            '  <rect class="panel" x="24" y="20" width="456" height="270" rx="2"/>',
+            '  <rect class="panel" x="520" y="20" width="456" height="270" rx="2"/>',
+            "",
+            '  <g class="mono">',
+            '    <text x="52" y="58" font-size="15" font-weight="700" letter-spacing="2">LEETCODE STREAK</text>',
+            '    <circle class="ring" cx="430" cy="53" r="4" stroke="var(--ink)" fill="none"/>',
+            '    <circle class="pulse" cx="430" cy="53" r="3" fill="var(--ink)"/>',
+            '    <line class="rule" x1="52" y1="72" x2="452" y2="72"/>',
+            *stat_lines,
+            "",
+            '    <text x="548" y="58" font-size="15" font-weight="700" letter-spacing="2">PROBLEMS BY DIFFICULTY</text>',
+            '    <line class="rule" x1="548" y1="72" x2="948" y2="72"/>',
+            *diff_lines,
+            '    <line class="rule" x1="548" y1="202" x2="948" y2="202" opacity=".45"/>',
+            f'    <text x="548" y="224" font-size="9.5" letter-spacing="1.5" opacity=".75">LAST 30 DAYS · DAILY SUBMISSIONS ({lc["total_submissions"]} TOTAL)</text>',
+            *strip_bars,
+            "  </g>",
+        ]
+    )
+    write_dual("leetcode.svg", "0 0 1000 310", "LeetCode streak, solved problems, and 30-day activity", style, body)
 
 
 def build_timeline() -> None:
@@ -887,6 +1209,8 @@ def main() -> None:
     build_projects()
     build_telemetry(stats)
     build_github_stats(stats)
+    build_activity(stats)
+    build_leetcode(stats)
     build_timeline()
     build_experience()
     build_stack()

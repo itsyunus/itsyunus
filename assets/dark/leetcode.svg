@@ -1,0 +1,70 @@
+<svg viewBox="0 0 1000 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LeetCode streak, solved problems, and 30-day activity">
+  <style>
+    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill:var(--ink); }
+    .panel,.rule,.bar { fill:none; stroke:var(--ink); stroke-width:1; }
+    .fill { fill:var(--ink); }
+    .grow { transform:scaleX(0); transform-box:fill-box; transform-origin:left center; animation:grow .8s cubic-bezier(.2,.7,.2,1) forwards; }
+    .g2{animation-delay:.1s}.g3{animation-delay:.2s}.g4{animation-delay:.3s}.g5{animation-delay:.4s}
+    @keyframes grow { to { transform:scaleX(1); } }
+    @media (prefers-reduced-motion:reduce) { .grow { animation:none; transform:scaleX(1); } }
+    .pulse { animation:pulse 2.2s ease-in-out infinite; }
+    .ring { transform-box:fill-box; transform-origin:center; animation:ring 2.2s ease-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes ring { 0%{transform:scale(.4);opacity:.8} 80%,100%{transform:scale(2.6);opacity:0} }
+    @media (prefers-reduced-motion:reduce) { .pulse,.ring{animation:none} .ring{opacity:0} }
+    :root { --bone:#FFFFFF; --muted:#FFFFFF; --dim:#FFFFFF; --rule:#FFFFFF; --accent:#FFFFFF; --ghost:#FFFFFF; --ink:#FFFFFF; --paper:#000000; }
+  </style>
+  <rect class="panel" x="24" y="20" width="456" height="270" rx="2"/>
+  <rect class="panel" x="520" y="20" width="456" height="270" rx="2"/>
+
+  <g class="mono">
+    <text x="52" y="58" font-size="15" font-weight="700" letter-spacing="2">LEETCODE STREAK</text>
+    <circle class="ring" cx="430" cy="53" r="4" stroke="var(--ink)" fill="none"/>
+    <circle class="pulse" cx="430" cy="53" r="3" fill="var(--ink)"/>
+    <line class="rule" x1="52" y1="72" x2="452" y2="72"/>
+    <text x="52" y="110" font-size="11" letter-spacing="1">CURRENT STREAK</text><text x="436" y="110" font-size="13" text-anchor="end">11 DAYS</text>
+    <text x="52" y="146" font-size="11" letter-spacing="1">LONGEST STREAK</text><text x="436" y="146" font-size="13" text-anchor="end">11 DAYS</text>
+    <text x="52" y="182" font-size="11" letter-spacing="1">ACTIVE DAYS</text><text x="436" y="182" font-size="13" text-anchor="end">45</text>
+    <text x="52" y="218" font-size="11" letter-spacing="1">TOTAL SOLVED</text><text x="436" y="218" font-size="13" text-anchor="end">177</text>
+    <text x="52" y="254" font-size="11" letter-spacing="1">GLOBAL RANKING</text><text x="436" y="254" font-size="13" text-anchor="end">#1,012,913</text>
+
+    <text x="548" y="58" font-size="15" font-weight="700" letter-spacing="2">PROBLEMS BY DIFFICULTY</text>
+    <line class="rule" x1="548" y1="72" x2="948" y2="72"/>
+    <text x="548" y="105" font-size="10">EASY</text><rect class="bar" x="635" y="94" width="230" height="12"/><rect class="fill grow" x="635" y="94" width="61" height="12"/><text x="948" y="105" font-size="12" text-anchor="end">47</text>
+    <text x="548" y="141" font-size="10">MEDIUM</text><rect class="bar" x="635" y="130" width="230" height="12"/><rect class="fill grow g2" x="635" y="130" width="122" height="12"/><text x="948" y="141" font-size="12" text-anchor="end">94</text>
+    <text x="548" y="177" font-size="10">HARD</text><rect class="bar" x="635" y="166" width="230" height="12"/><rect class="fill grow g3" x="635" y="166" width="47" height="12"/><text x="948" y="177" font-size="12" text-anchor="end">36</text>
+    <line class="rule" x1="548" y1="202" x2="948" y2="202" opacity=".45"/>
+    <text x="548" y="224" font-size="9.5" letter-spacing="1.5" opacity=".75">LAST 30 DAYS · DAILY SUBMISSIONS (185 TOTAL)</text>
+    <rect x="548.0" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
+    <rect x="561.4" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="574.8" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="588.2" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="601.6" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="615.0" y="242" width="9" height="24" fill="var(--ink)" opacity="1"/>
+    <rect x="628.4" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="641.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="655.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="668.6" y="254" width="9" height="12" fill="var(--ink)" opacity="1"/>
+    <rect x="682.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="695.4" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="708.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="722.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="735.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="749.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="762.4" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="775.8" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
+    <rect x="789.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="802.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="816.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="829.4" y="254" width="9" height="12" fill="var(--ink)" opacity="1"/>
+    <rect x="842.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="856.2" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="869.6" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
+    <rect x="883.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="896.4" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="909.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="923.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="936.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+  </g>
+</svg>

@@ -1,22 +1,22 @@
 {
   "total_stars": 1,
-  "commits_2026": 301,
+  "commits_2026": 302,
   "total_prs": 24,
   "total_issues": 3,
   "contributed_to": 20,
   "total_repos": 63,
-  "public_repos": 49,
+  "public_repos": 52,
   "languages_by_repo": [
     [
       "Python",
       9
     ],
     [
-      "JavaScript",
+      "TypeScript",
       7
     ],
     [
-      "TypeScript",
+      "JavaScript",
       7
     ],
     [
@@ -34,11 +34,11 @@
       9
     ],
     [
-      "JavaScript",
+      "TypeScript",
       7
     ],
     [
-      "TypeScript",
+      "JavaScript",
       7
     ],
     [
@@ -50,15 +50,7 @@
       4
     ],
     [
-      "Jupyter Notebook",
-      1
-    ],
-    [
       "Java",
-      1
-    ],
-    [
-      "Rust",
       1
     ],
     [
@@ -66,8 +58,278 @@
       1
     ],
     [
+      "Jupyter Notebook",
+      1
+    ],
+    [
       "Kotlin",
       1
+    ],
+    [
+      "Rust",
+      1
     ]
-  ]
+  ],
+  "total_contributions": 433,
+  "active_days": 43,
+  "recent_contributions": [
+    {
+      "date": "2026-10-30",
+      "count": 1
+    },
+    {
+      "date": "2026-10-31",
+      "count": 0
+    },
+    {
+      "date": "2026-11-01",
+      "count": 0
+    },
+    {
+      "date": "2026-11-02",
+      "count": 1
+    },
+    {
+      "date": "2026-11-03",
+      "count": 0
+    },
+    {
+      "date": "2026-11-04",
+      "count": 0
+    },
+    {
+      "date": "2026-11-05",
+      "count": 0
+    },
+    {
+      "date": "2026-11-06",
+      "count": 10
+    },
+    {
+      "date": "2026-11-07",
+      "count": 2
+    },
+    {
+      "date": "2026-11-08",
+      "count": 10
+    },
+    {
+      "date": "2026-11-09",
+      "count": 86
+    },
+    {
+      "date": "2026-11-10",
+      "count": 36
+    },
+    {
+      "date": "2026-11-11",
+      "count": 16
+    },
+    {
+      "date": "2026-11-12",
+      "count": 9
+    },
+    {
+      "date": "2026-11-13",
+      "count": 58
+    },
+    {
+      "date": "2026-11-14",
+      "count": 6
+    },
+    {
+      "date": "2026-11-15",
+      "count": 10
+    },
+    {
+      "date": "2026-11-16",
+      "count": 5
+    },
+    {
+      "date": "2026-11-17",
+      "count": 5
+    },
+    {
+      "date": "2026-11-18",
+      "count": 5
+    },
+    {
+      "date": "2026-11-19",
+      "count": 5
+    },
+    {
+      "date": "2026-11-20",
+      "count": 5
+    },
+    {
+      "date": "2026-11-21",
+      "count": 6
+    },
+    {
+      "date": "2026-11-22",
+      "count": 5
+    },
+    {
+      "date": "2026-11-23",
+      "count": 4
+    },
+    {
+      "date": "2026-11-24",
+      "count": 19
+    },
+    {
+      "date": "2026-11-25",
+      "count": 8
+    },
+    {
+      "date": "2026-11-26",
+      "count": 27
+    },
+    {
+      "date": "2026-11-27",
+      "count": 1
+    },
+    {
+      "date": "2026-11-28",
+      "count": 0
+    },
+    {
+      "date": "2026-11-29",
+      "count": 2
+    }
+  ],
+  "leetcode": {
+    "username": "yunuzcodes",
+    "current_streak": 11,
+    "longest_streak": 11,
+    "total_active_days": 45,
+    "ranking": 1012913,
+    "all_solved": 177,
+    "total_submissions": 185,
+    "easy": 47,
+    "medium": 94,
+    "hard": 36,
+    "recent_30": [
+      {
+        "date": "2026-10-31",
+        "count": 2
+      },
+      {
+        "date": "2026-11-01",
+        "count": 0
+      },
+      {
+        "date": "2026-11-02",
+        "count": 0
+      },
+      {
+        "date": "2026-11-03",
+        "count": 0
+      },
+      {
+        "date": "2026-11-04",
+        "count": 0
+      },
+      {
+        "date": "2026-11-05",
+        "count": 6
+      },
+      {
+        "date": "2026-11-06",
+        "count": 1
+      },
+      {
+        "date": "2026-11-07",
+        "count": 1
+      },
+      {
+        "date": "2026-11-08",
+        "count": 1
+      },
+      {
+        "date": "2026-11-09",
+        "count": 3
+      },
+      {
+        "date": "2026-11-10",
+        "count": 1
+      },
+      {
+        "date": "2026-11-11",
+        "count": 1
+      },
+      {
+        "date": "2026-11-12",
+        "count": 1
+      },
+      {
+        "date": "2026-11-13",
+        "count": 1
+      },
+      {
+        "date": "2026-11-14",
+        "count": 1
+      },
+      {
+        "date": "2026-11-15",
+        "count": 1
+      },
+      {
+        "date": "2026-11-16",
+        "count": 0
+      },
+      {
+        "date": "2026-11-17",
+        "count": 2
+      },
+      {
+        "date": "2026-11-18",
+        "count": 1
+      },
+      {
+        "date": "2026-11-19",
+        "count": 1
+      },
+      {
+        "date": "2026-11-20",
+        "count": 1
+      },
+      {
+        "date": "2026-11-21",
+        "count": 3
+      },
+      {
+        "date": "2026-11-22",
+        "count": 1
+      },
+      {
+        "date": "2026-11-23",
+        "count": 0
+      },
+      {
+        "date": "2026-11-24",
+        "count": 2
+      },
+      {
+        "date": "2026-11-25",
+        "count": 1
+      },
+      {
+        "date": "2026-11-26",
+        "count": 1
+      },
+      {
+        "date": "2026-11-27",
+        "count": 1
+      },
+      {
+        "date": "2026-11-28",
+        "count": 1
+      },
+      {
+        "date": "2026-11-29",
+        "count": 1
+      }
+    ]
+  }
 }
