@@ -181,68 +181,11 @@ def _scrape_public_contributions() -> tuple[int | None, list[dict]]:
 def fetch_leetcode_stats(fallback: dict) -> dict:
     lc = dict(fallback)
     try:
-        year = dt.date.today().year
-        res = _request_json(
-            "https://leetcode.com/graphql",
-            headers={
-                "Content-Type": "application/json",
-                "Referer": "https://leetcode.com/yunuzcodes/",
-                "User-Agent": "itsyunus-profile-updater",
-            },
-            body={
-                "operationName": "userProfileCalendar",
-                "variables": {"username": "yunuzcodes", "year": year},
-                "query": """
-                  query userProfileCalendar($username: String!, $year: Int) {
-                    matchedUser(username: $username) {
-                      profile { ranking }
-                      submitStatsGlobal { acSubmissionNum { difficulty count submissions } }
-                      userCalendar(year: $year) { streak totalActiveDays submissionCalendar }
-                    }
-                  }
-                """,
-            },
-        )
-        matched = (res.get("data") or {}).get("matchedUser") or {}
-        cal = matched.get("userCalendar")
-        if not cal:
-            return lc
+        from update_leetcode import compute_leetcode_stats
 
-        raw_cal = json.loads(cal.get("submissionCalendar") or "{}")
-        by_date = {
-            dt.datetime.fromtimestamp(int(ts), dt.timezone.utc).date(): int(cnt)
-            for ts, cnt in raw_cal.items()
-        }
-        dates = sorted(by_date)
-        longest = cur = 0
-        prev = None
-        for d in dates:
-            if by_date[d] > 0:
-                cur = cur + 1 if (prev is not None and (d - prev).days == 1) else 1
-                longest = max(longest, cur)
-                prev = d
-        today = dt.datetime.now(dt.timezone.utc).date()
-        recent_30 = [
-            {"date": (today - dt.timedelta(days=offset)).isoformat(), "count": by_date.get(today - dt.timedelta(days=offset), 0)}
-            for offset in range(29, -1, -1)
-        ]
-        ac_map = {item["difficulty"]: item for item in (matched.get("submitStatsGlobal") or {}).get("acSubmissionNum", [])}
-        current_streak = int(cal.get("streak") or 0)
-        lc.update(
-            {
-                "username": "yunuzcodes",
-                "current_streak": current_streak,
-                "longest_streak": max(longest, current_streak),
-                "total_active_days": int(cal.get("totalActiveDays") or 0),
-                "ranking": int((matched.get("profile") or {}).get("ranking") or 0),
-                "all_solved": int((ac_map.get("All") or {}).get("count") or 0),
-                "total_submissions": int((ac_map.get("All") or {}).get("submissions") or 0),
-                "easy": int((ac_map.get("Easy") or {}).get("count") or 0),
-                "medium": int((ac_map.get("Medium") or {}).get("count") or 0),
-                "hard": int((ac_map.get("Hard") or {}).get("count") or 0),
-                "recent_30": recent_30,
-            }
-        )
+        live = compute_leetcode_stats()
+        if live:
+            lc.update(live)
     except Exception:
         pass
     return lc

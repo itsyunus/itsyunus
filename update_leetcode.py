@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 from pathlib import Path
 import requests
 
@@ -14,6 +15,23 @@ README_PATH = ROOT / "README.md"
 CACHE_PATH = ROOT / ".github" / "stats_cache.json"
 START = "<!-- LEETCODE-STREAK-START -->"
 END = "<!-- LEETCODE-STREAK-END -->"
+
+
+def _build_headers() -> dict[str, str]:
+    headers = {
+        "Content-Type": "application/json",
+        "Referer": f"https://leetcode.com/{LEETCODE_USERNAME}/",
+        "User-Agent": "itsyunus-profile-updater",
+    }
+    session = os.environ.get("LEETCODE_SESSION", "").strip()
+    csrf = os.environ.get("LEETCODE_CSRF_TOKEN", "").strip()
+    if session:
+        cookies = [f"LEETCODE_SESSION={session}"]
+        if csrf:
+            cookies.append(f"csrftoken={csrf}")
+            headers["x-csrftoken"] = csrf
+        headers["Cookie"] = "; ".join(cookies)
+    return headers
 
 
 def compute_leetcode_stats() -> dict | None:
@@ -41,6 +59,11 @@ def compute_leetcode_stats() -> dict | None:
                 submissionCalendar
               }
             }
+            streakCounter {
+              streakCount
+              daysSkipped
+              currentDayCompleted
+            }
           }
         """,
     }
@@ -48,15 +71,12 @@ def compute_leetcode_stats() -> dict | None:
     res = requests.post(
         "https://leetcode.com/graphql",
         json=query,
-        headers={
-            "Content-Type": "application/json",
-            "Referer": f"https://leetcode.com/{LEETCODE_USERNAME}/",
-            "User-Agent": "itsyunus-profile-updater",
-        },
+        headers=_build_headers(),
         timeout=20,
     )
     data = res.json()
-    matched = data.get("data", {}).get("matchedUser") or {}
+    root_data = data.get("data") or {}
+    matched = root_data.get("matchedUser") or {}
     cal = matched.get("userCalendar")
     if not cal:
         return None
@@ -91,7 +111,14 @@ def compute_leetcode_stats() -> dict | None:
         for item in (matched.get("submitStatsGlobal") or {}).get("acSubmissionNum", [])
     }
 
-    current_streak = int(cal.get("streak") or 0)
+    streak_counter = root_data.get("streakCounter") or {}
+    raw_streak = int(cal.get("streak") or 0)
+    current_streak = (
+        int(streak_counter["streakCount"])
+        if streak_counter.get("streakCount") is not None
+        else raw_streak
+    )
+
     return {
         "username": LEETCODE_USERNAME,
         "current_streak": current_streak,

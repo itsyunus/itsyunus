@@ -22,11 +22,16 @@ jobs:
       run: pip install requests
 
     - name: Run update script
+      env:
+        LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+        LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
       run: python update_leetcode.py
 
     - name: Refresh animated GitHub visuals
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+        LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
       run: python update_visuals.py
 
     - name: Commit and push
