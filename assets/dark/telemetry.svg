@@ -53,7 +53,7 @@
   </g>
 
   <g>
-    <g class="rise n1"><text fill="var(--bone)" class="mono" x="716" y="118" font-size="42">63</text><text fill="var(--muted)" class="mono" x="786" y="112" font-size="9.5" letter-spacing="2">REPOSITORIES</text></g>
+    <g class="rise n1"><text fill="var(--bone)" class="mono" x="716" y="118" font-size="42">52</text><text fill="var(--muted)" class="mono" x="786" y="112" font-size="9.5" letter-spacing="2">REPOSITORIES</text></g>
     <g class="rise n2"><text fill="var(--bone)" class="mono" x="716" y="178" font-size="42">15</text><text fill="var(--muted)" class="mono" x="786" y="172" font-size="9.5" letter-spacing="2">PROJECTS DOCUMENTED</text></g>
     <g class="rise n3"><text fill="var(--bone)" class="mono" x="716" y="238" font-size="42">4</text><text fill="var(--muted)" class="mono" x="786" y="232" font-size="9.5" letter-spacing="2">DOMAINS · DATA/ML/WEB/CLI</text></g>
     <g class="rise n4"><text fill="var(--accent)" class="mono" x="714" y="298" font-size="42">∞</text><text fill="var(--muted)" class="mono" x="786" y="292" font-size="9.5" letter-spacing="2">PIPELINES &amp; QUERIES TUNED</text></g>
