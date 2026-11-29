@@ -1,0 +1,35 @@
+<svg viewBox="0 0 1000 396" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Experience — NVIDIA, Cautio, LaunchED Global, Board Infinity, and LPU">
+  <style>
+    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .rise { opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
+    .a1{animation-delay:.15s} .a2{animation-delay:.35s} .a3{animation-delay:.55s} .a4{animation-delay:.75s}
+    @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; } }
+    :root { --bone:#000000; --muted:#000000; --dim:#000000; --rule:#000000; --accent:#000000; --ghost:#000000; --ink:#000000; --paper:#FFFFFF; }
+  </style>
+  <line x1="142" y1="10" x2="142" y2="386" stroke="var(--rule)" stroke-width="1" opacity=".4"/>
+  <g class="rise a1">
+    <text class="mono" x="48"  y="42"    font-size="11.5" fill="var(--accent)" letter-spacing="1.5">OCT 2026–</text>
+    <text class="mono" x="158" y="42"    font-size="15"   fill="var(--bone)">NVIDIA · Data Specialist · Bengaluru</text>
+    <text class="mono" x="158" y="68" font-size="13.5" fill="var(--muted)">analyzed 500K+ GPU telemetry records with Python &amp; SQL · +40% allocation efficiency</text>
+    <text class="mono" x="158" y="90" font-size="13.5" fill="var(--muted)">built 10+ executive Power BI KPI dashboards · automated ETL validation to 99.4% accuracy</text>
+  </g>
+  <g class="rise a2">
+    <text class="mono" x="48"  y="138"    font-size="11.5" fill="var(--accent)" letter-spacing="1.5">JUN–OCT '26</text>
+    <text class="mono" x="158" y="138"    font-size="15"   fill="var(--bone)">Cautio · Data Analyst · Bengaluru</text>
+    <text class="mono" x="158" y="164" font-size="13.5" fill="var(--muted)">analyzed 250K+ operational records · 8+ KPI dashboards · 45% less manual reporting</text>
+    <text class="mono" x="158" y="186" font-size="13.5" fill="var(--muted)">partnered across 5+ teams · root-cause bottleneck analysis lifted efficiency by 25%</text>
+  </g>
+  <g class="rise a3">
+    <text class="mono" x="48"  y="234"    font-size="11.5" fill="var(--accent)" letter-spacing="1.5">MAR–MAY '26</text>
+    <text class="mono" x="158" y="234"    font-size="15"   fill="var(--bone)">LaunchED Global · Business Analyst Intern · Bengaluru</text>
+    <text class="mono" x="158" y="260" font-size="13.5" fill="var(--muted)">built Meraki policy-management UI in React/Redux &amp; Rails · 20+ product requirements</text>
+    <text class="mono" x="158" y="282" font-size="13.5" fill="var(--muted)">analyzed 50K+ records &amp; automated SQL/Excel reports · cut manual report time by 40%</text>
+  </g>
+  <g class="rise a4">
+    <text class="mono" x="48"  y="330"    font-size="11.5" fill="var(--accent)" letter-spacing="1.5">2022 – 2026</text>
+    <text class="mono" x="158" y="330"    font-size="15"   fill="var(--bone)">LPU · B.Tech (Hons.) CS · Board Infinity SWE Intern ('24)</text>
+    <text class="mono" x="158" y="356" font-size="13.5" fill="var(--muted)">Data Science &amp; ML focus, DevOps minor · Board Infinity C++ / DSA intern (150+ problems)</text>
+    <text class="mono" x="158" y="378" font-size="13.5" fill="var(--muted)">published IJSREM (2026) · JCTSA submitted · Microsoft AI-900 &amp; Oracle OCI certified</text>
+  </g>
+</svg>

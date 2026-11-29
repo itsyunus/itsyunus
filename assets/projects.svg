@@ -1,18 +1,135 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" fill="none" role="img" aria-labelledby="title desc"><title id="title">Selected projects</title><desc id="desc">Projects, product work, and research spanning language modeling, trading systems, and serverless architecture.</desc><style>
-*{box-sizing:border-box}
-text{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
-.small{font-size:12px;letter-spacing:1.5px}.body{font-size:16px}.muted{fill:var(--muted)}.dim{fill:var(--dim)}.accent{fill:var(--accent)}
-.rule{stroke:var(--rule);stroke-width:1}.paper{fill:var(--paper)}.panel{fill:var(--panel);stroke:var(--rule);stroke-width:1}
-@keyframes draw{to{stroke-dashoffset:0}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
-@keyframes march{to{stroke-dashoffset:-24}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes ping{0%{transform:scale(.7);opacity:.8}100%{transform:scale(2.3);opacity:0}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.rise{opacity:0;animation:rise .65s cubic-bezier(.2,.7,.2,1) forwards;transform-box:fill-box;transform-origin:center}
-.fade{opacity:0;animation:fade .7s ease forwards}.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.6s cubic-bezier(.6,0,.2,1) forwards}
-.pulse{animation:pulse 2.4s ease-in-out infinite}.march{stroke-dasharray:3 9;animation:march 1.5s linear infinite}
-.spin{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
-.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
-.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1s cubic-bezier(.2,.7,.2,1) forwards}
-@media(prefers-reduced-motion:reduce){.rise,.fade,.draw,.pulse,.march,.spin,.grow,.cell,.ping{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
-:root{--paper:#ffffff;--ink:#111111;--muted:#707070;--dim:#999999;--rule:#dddddd;--accent:#666666;--panel:#fafafa;--soft:#f3f3f3}</style><rect class="paper" width="1000" height="1000"/><g class="rise" style="animation-delay:0.12s"><rect x="24" y="22" width="952" height="170" rx="3" class="panel"/><text x="50" y="60" class="small muted">WORK / 01</text><text x="50" y="96" font-size="19" font-weight="700">CHARACTER-AWARE LANGUAGE MODEL</text><text x="50" y="126" class="small accent">PyTorch · NLP · UD English Web Treebank</text><path d="M50 142H950" class="rule"/><text x="50" y="169" font-size="14" class="muted">Improved perplexity on unseen words by 3% vs. a same-size baseline.</text><circle cx="946" cy="57" r="4" fill="var(--accent)" class="pulse"/></g><g class="rise" style="animation-delay:0.3s"><rect x="24" y="216" width="952" height="170" rx="3" class="panel"/><text x="50" y="254" class="small muted">WORK / 02</text><text x="50" y="290" font-size="19" font-weight="700">TRANSFORMER + SENTIMENT FOR TRADING</text><text x="50" y="320" class="small accent">Sequence models · Flask · Go · React · AWS</text><path d="M50 336H950" class="rule"/><text x="50" y="363" font-size="14" class="muted">Market and news signals, REST prediction API, and R back-testing.</text><circle cx="946" cy="251" r="4" fill="var(--accent)" class="pulse"/></g><g class="rise" style="animation-delay:0.48s"><rect x="24" y="410" width="952" height="170" rx="3" class="panel"/><text x="50" y="448" class="small muted">WORK / 03</text><text x="50" y="484" font-size="19" font-weight="700">MERAKI POLICY MANAGEMENT</text><text x="50" y="514" class="small accent">React · Redux · Ruby on Rails</text><path d="M50 530H950" class="rule"/><text x="50" y="557" font-size="14" class="muted">Dashboard features developed with product and engineering; 20+ requirements.</text><circle cx="946" cy="445" r="4" fill="var(--accent)" class="pulse"/></g><g class="rise" style="animation-delay:0.66s"><rect x="24" y="604" width="952" height="170" rx="3" class="panel"/><text x="50" y="642" class="small muted">WORK / 04</text><text x="50" y="678" font-size="19" font-weight="700">SCALABLE SERVERLESS FRAMEWORK</text><text x="50" y="708" class="small accent">Event-driven systems · performance · cost analysis</text><path d="M50 724H950" class="rule"/><text x="50" y="751" font-size="14" class="muted">Research accepted for publication in IJSREM, 2026.</text><circle cx="946" cy="639" r="4" fill="var(--accent)" class="pulse"/></g><g class="rise" style="animation-delay:0.84s"><rect x="24" y="798" width="952" height="170" rx="3" class="panel"/><text x="50" y="836" class="small muted">WORK / 05</text><text x="50" y="872" font-size="19" font-weight="700">THE COMPUTE HORIZON</text><text x="50" y="902" class="small accent">Inference-time scaling · reasoning AI</text><path d="M50 918H950" class="rule"/><text x="50" y="945" font-size="14" class="muted">Research manuscript submitted to JCTSA, 2026.</text><circle cx="946" cy="833" r="4" fill="var(--accent)" class="pulse"/></g></svg>
+<svg viewBox="0 0 1000 1690" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fifteen projects by Shaik Mohammad Yunus">
+  <style>
+    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .row { opacity:0; animation:reveal .55s cubic-bezier(.2,.7,.2,1) forwards; }
+    .rule { stroke:var(--ink); stroke-width:1; }
+    .title { fill:var(--ink); font-size:17px; font-weight:700; letter-spacing:.8px; }
+    .copy { fill:var(--ink); font-size:12px; }
+    .meta { fill:var(--ink); font-size:11px; letter-spacing:.4px; }
+    @keyframes reveal { from { opacity:0; } to { opacity:1; } }
+    .r1{animation-delay:0.05s}
+    .r2{animation-delay:0.10s}
+    .r3{animation-delay:0.15s}
+    .r4{animation-delay:0.20s}
+    .r5{animation-delay:0.25s}
+    .r6{animation-delay:0.30s}
+    .r7{animation-delay:0.35s}
+    .r8{animation-delay:0.40s}
+    .r9{animation-delay:0.45s}
+    .r10{animation-delay:0.50s}
+    .r11{animation-delay:0.55s}
+    .r12{animation-delay:0.60s}
+    .r13{animation-delay:0.65s}
+    .r14{animation-delay:0.70s}
+    .r15{animation-delay:0.75s}
+    @media (prefers-reduced-motion:reduce) { .row { animation:none; opacity:1; } }
+    :root { --bone:#000000; --muted:#000000; --dim:#000000; --rule:#000000; --accent:#000000; --ghost:#000000; --ink:#000000; --paper:#FFFFFF; }
+  </style>
+  <g class="mono">
+    <g class="row r1" transform="translate(0 20)">
+      <text class="title" x="48" y="24">01 / CHARACTER-AWARE LANGUAGE MODEL</text>
+      <text class="copy" x="48" y="49">Character-level neural language model combining Highway and convolutional blocks, evaluated on UD EWT.</text>
+      <text class="copy" x="48" y="68">Lowered perplexity on unseen words by 3% compared with same-size state-of-the-art baselines.</text>
+      <text class="meta" x="48" y="87">PYTORCH · NLP · CONVOLUTIONAL · HIGHWAY NETWORKS · UD EWT</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r2" transform="translate(0 130)">
+      <text class="title" x="48" y="24">02 / TIME-LLM &amp; SENTIMENT TRADING</text>
+      <text class="copy" x="48" y="49">Algorithmic trading research pairing Time-LLM sequence models with financial news sentiment analysis.</text>
+      <text class="copy" x="48" y="68">Back-tested strategies in R, served via Flask and Go APIs to React, and hosted on AWS SageMaker.</text>
+      <text class="meta" x="48" y="87">PYTORCH · R · FLASK · GO · REACT · AWS SAGEMAKER</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r3" transform="translate(0 240)">
+      <text class="title" x="48" y="24">03 / GPU TELEMETRY &amp; ETL SUITE</text>
+      <text class="copy" x="48" y="49">Telemetry analysis across 500K+ GPU performance records at NVIDIA using Python, SQL, and Power BI.</text>
+      <text class="copy" x="48" y="68">Lifted resource allocation efficiency by 40%, cut reporting turnaround 38%, and reached 99.4% accuracy.</text>
+      <text class="meta" x="48" y="87">PYTHON · SQL · POWER BI · ETL AUTOMATION · DATA QUALITY</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r4" transform="translate(0 350)">
+      <text class="title" x="48" y="24">04 / FLEET INCIDENT HEATMAP</text>
+      <text class="copy" x="48" y="49">Geospatial fleet-safety analytics platform visualizing incident hot zones and vehicle diagnostics in India.</text>
+      <text class="copy" x="48" y="68">Built around Cautio operational telemetry to turn 250K+ records into fast hotspot investigation views.</text>
+      <text class="meta" x="48" y="87">JAVASCRIPT · GEOSPATIAL · TELEMETRY · POWER BI · VERCEL</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r5" transform="translate(0 460)">
+      <text class="title" x="48" y="24">05 / AIR BHARAT (FLIGHT-OPS RAG)</text>
+      <text class="copy" x="48" y="49">Flight-operations and passenger-assistance application combining retrieval-augmented generation with LLMs.</text>
+      <text class="copy" x="48" y="68">Surfaces structured operational procedures and travel support responses through a deployed web interface.</text>
+      <text class="meta" x="48" y="87">JAVASCRIPT · RAG · HOSTED LLMS · FLIGHT OPS · VERCEL</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r6" transform="translate(0 570)">
+      <text class="title" x="48" y="24">06 / NEIGHBORFIT</text>
+      <text class="copy" x="48" y="49">Neighborhood matching platform that scores and ranks localities against weighted lifestyle preferences.</text>
+      <text class="copy" x="48" y="68">Built in React and TypeScript to compare affordability, commute priorities, and neighborhood fit scores.</text>
+      <text class="meta" x="48" y="87">REACT · TYPESCRIPT · TAILWIND · RANKING MODEL · VERCEL</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r7" transform="translate(0 680)">
+      <text class="title" x="48" y="24">07 / SCHEME RESEARCH ASSISTANT</text>
+      <text class="copy" x="48" y="49">Streamlit RAG workspace for asking natural-language questions across uploaded public-scheme PDFs.</text>
+      <text class="copy" x="48" y="68">Indexes institutional documents into searchable chunks for rapid policy lookup and citation-backed Q&amp;A.</text>
+      <text class="meta" x="48" y="87">PYTHON · STREAMLIT · RAG · PDF PARSING · NLP</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r8" transform="translate(0 790)">
+      <text class="title" x="48" y="24">08 / RUSTOME OEM</text>
+      <text class="copy" x="48" y="49">Lightweight Rust ORM and query-generation engine supporting PostgreSQL, MySQL, and SQLite backends.</text>
+      <text class="copy" x="48" y="68">Provides typed query builders and schema-aware execution paths with zero heavyweight runtime overhead.</text>
+      <text class="meta" x="48" y="87">RUST · POSTGRESQL · MYSQL · SQLITE · ORM</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r9" transform="translate(0 900)">
+      <text class="title" x="48" y="24">09 / MERAKI POLICY MANAGEMENT</text>
+      <text class="copy" x="48" y="49">Dashboard policy-management features built at LaunchED Global across React, Redux, and Ruby on Rails.</text>
+      <text class="copy" x="48" y="68">Partnered across 20+ business requirements while automating SQL and Excel operational reporting.</text>
+      <text class="meta" x="48" y="87">REACT · REDUX · RUBY ON RAILS · SQL · POWER BI</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r10" transform="translate(0 1010)">
+      <text class="title" x="48" y="24">10 / LEETCODE AUTOSOL</text>
+      <text class="copy" x="48" y="49">Automated GitHub Actions workflow that fetches, organizes, and commits daily LeetCode challenge solutions.</text>
+      <text class="copy" x="48" y="68">Includes a Telegram daemon and notification pipeline to track daily problem status automatically.</text>
+      <text class="meta" x="48" y="87">PYTHON · GITHUB ACTIONS · GRAPHQL · TELEGRAM BOT · AUTOMATION</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r11" transform="translate(0 1120)">
+      <text class="title" x="48" y="24">11 / LEETCODE COOKIE PUSHER</text>
+      <text class="copy" x="48" y="49">Chrome extension that captures a LeetCode session token and pushes it encrypted to a GitHub repository.</text>
+      <text class="copy" x="48" y="68">Uses public-key encryption so automated problem-sync workflows stay authenticated without manual copy.</text>
+      <text class="meta" x="48" y="87">JAVASCRIPT · CHROME EXTENSION · WEBCRYPTO · GITHUB API</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r12" transform="translate(0 1230)">
+      <text class="title" x="48" y="24">12 / BRITISH AUCTION RFQ SYSTEM</text>
+      <text class="copy" x="48" y="49">Reverse-auction procurement platform for managing supplier quotations and time-boxed competitive bidding.</text>
+      <text class="copy" x="48" y="68">Streamlines vendor comparison, quote validation, and transparent price discovery across RFQ rounds.</text>
+      <text class="meta" x="48" y="87">JAVASCRIPT · PROCUREMENT · RFQ · REVERSE AUCTION · VERCEL</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r13" transform="translate(0 1340)">
+      <text class="title" x="48" y="24">13 / SHAMIR'S SECRET SHARING (C++)</text>
+      <text class="copy" x="48" y="49">Arbitrary-precision polynomial interpolation solver in C++ for threshold secret reconstruction.</text>
+      <text class="copy" x="48" y="68">Handles multi-base encoded shares and large integer arithmetic without precision loss.</text>
+      <text class="meta" x="48" y="87">C++ · BIG-INT ARITHMETIC · POLYNOMIAL INTERPOLATION · CRYPTOGRAPHY</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r14" transform="translate(0 1450)">
+      <text class="title" x="48" y="24">14 / SQL KPI &amp; FUNNEL ANALYTICS</text>
+      <text class="copy" x="48" y="49">Analytical SQL and Python suite for e-commerce funnel conversion tracking and Power BI KPI modeling.</text>
+      <text class="copy" x="48" y="68">Structures product-view, cart, and sales cohorts into reproducible SQL views and executive measures.</text>
+      <text class="meta" x="48" y="87">SQL · PYTHON · MYSQL · POWER BI · FUNNEL ANALYTICS</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+    <g class="row r15" transform="translate(0 1560)">
+      <text class="title" x="48" y="24">15 / NEWSLY &amp; EXPENSE TRACKER</text>
+      <text class="copy" x="48" y="49">Mobile utility suite built in Flutter: an offline-first student budget tracker and AI news reader.</text>
+      <text class="copy" x="48" y="68">Pairs local persistence and category summaries with NewsAPI headlines, AI briefs, and text-to-speech.</text>
+      <text class="meta" x="48" y="87">FLUTTER · DART · NEWSAPI · TTS · OFFLINE STORAGE</text>
+      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>
+    </g>
+  </g>
+</svg>

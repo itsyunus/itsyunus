@@ -1,25 +1,37 @@
-# Shaik Yunus
+<div align="center">
 
-Data science and data engineering professional interested in machine learning and the software that makes data useful. I build across analytics, web applications, and applied AI.
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/header-v1.svg"/><img src="assets/header-v1.svg" alt="Shaik Mohammad Yunus"/></picture>
 
-## Selected projects
+<a href="https://yunuz.codes"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/PORTFOLIO-0d1117?style=flat-square&logoColor=ffffff"/><img src="https://img.shields.io/badge/PORTFOLIO-ffffff?style=flat-square&logoColor=000000" alt="Portfolio"/></picture></a>
+<a href="https://yunuz.codes/Yunus_Resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/RESUME-0d1117?style=flat-square&logo=adobeacrobatreader&logoColor=ffffff"/><img src="https://img.shields.io/badge/RESUME-ffffff?style=flat-square&logo=adobeacrobatreader&logoColor=000000" alt="Resume"/></picture></a>
+<a href="https://linkedin.com/in/shaikyunus01"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/LINKEDIN-0d1117?style=flat-square&logo=linkedin&logoColor=ffffff"/><img src="https://img.shields.io/badge/LINKEDIN-ffffff?style=flat-square&logo=linkedin&logoColor=000000" alt="LinkedIn"/></picture></a>
+<a href="https://leetcode.com/YunuZCodes/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/LEETCODE-0d1117?style=flat-square&logo=leetcode&logoColor=ffffff"/><img src="https://img.shields.io/badge/LEETCODE-ffffff?style=flat-square&logo=leetcode&logoColor=000000" alt="LeetCode"/></picture></a>
+<a href="mailto:yunussm0@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/EMAIL-0d1117?style=flat-square"/><img src="https://img.shields.io/badge/EMAIL-ffffff?style=flat-square" alt="Email"/></picture></a>
 
-- **[NeighborFit](https://github.com/itsyunus/NeighborFit)** — a React and TypeScript app that ranks neighborhoods against lifestyle preferences.
-- **[PDF Scheme Research Assistant](https://github.com/itsyunus/scheme_research_tool)** — a Streamlit prototype for asking questions about uploaded PDF documents with retrieval-augmented generation.
-- **[Netflix Catalog Analysis](https://github.com/itsyunus/Netflix-Data-Visualization)** — a Jupyter and Plotly exploration of catalog composition and viewing patterns.
-- **[E-commerce Funnel Analysis](https://github.com/itsyunus/ecommerce-funnel-analysis)** — SQL examples for product views and add-to-cart rates.
+</div>
 
-## Live project previews
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s01.svg"/><img src="assets/s01.svg" alt="01 — whoami"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/whoami.svg"/><img src="assets/whoami.svg" alt="About Shaik Mohammad Yunus"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s02.svg"/><img src="assets/s02.svg" alt="02 — system map"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/ecosystem.svg"/><img src="assets/ecosystem.svg" alt="Project ecosystem"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s03.svg"/><img src="assets/s03.svg" alt="03 — projects"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects.svg"/><img src="assets/projects.svg" alt="15 projects"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s04.svg"/><img src="assets/s04.svg" alt="04 — telemetry"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/telemetry.svg"/><img src="assets/telemetry.svg" alt="Animated development telemetry"/></picture>
 
-| Project | Live preview |
-| --- | --- |
-| [Portfolio](https://github.com/itsyunus/Portfolio) · [Live site](https://yunuz.vercel.app) | ![Portfolio live preview](https://raw.githubusercontent.com/itsyunus/Portfolio/main/docs/screenshots/portfolio-live.png) |
-| [Air Bharat](https://github.com/itsyunus/Final-Year-Project) · [Live demo](https://final-year-project-azure-ten.vercel.app) | ![Air Bharat live preview](https://raw.githubusercontent.com/itsyunus/Final-Year-Project/main/docs/screenshots/air-bharat-live.png) |
+<div align="center">
 
-## Tools I use
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/github-stats.svg"/><img src="assets/github-stats.svg" width="97%" alt="GitHub statistics and repository languages"/></picture>
 
-Python · SQL · React · TypeScript · Flutter · Streamlit
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github-readme-activity-graph.vercel.app/graph?username=itsyunus&bg_color=00000000&color=ffffff&line=ffffff&point=ffffff&area_color=ffffff&area=true&hide_border=true&radius=0&custom_title=CONTRIBUTION%20TELEMETRY"/><img src="https://github-readme-activity-graph.vercel.app/graph?username=itsyunus&bg_color=00000000&color=000000&line=000000&point=000000&area_color=000000&area=true&hide_border=true&radius=0&custom_title=CONTRIBUTION%20TELEMETRY" width="97%" alt="GitHub contribution activity"/></picture>
 
-I’m interested in building useful products, improving data workflows, and collaborating on thoughtful open-source projects. If one of these projects is useful to you, feel free to open an issue or share feedback.
+</div>
 
-[Portfolio](https://yunuz.codes/) · [LeetCode](https://leetcode.com/YunuZCodes/) · [GitHub](https://github.com/itsyunus)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s05.svg"/><img src="assets/s05.svg" alt="05 — the route"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/timeline.svg"/><img src="assets/timeline.svg" alt="Development timeline"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/experience.svg"/><img src="assets/experience.svg" alt="Professional experience"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s06.svg"/><img src="assets/s06.svg" alt="06 — stack"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/stack.svg"/><img src="assets/stack.svg" alt="Technical stack"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/footer.svg"/><img src="assets/footer.svg" alt="Current status"/></picture>
+
+<!-- one responsive picture per visual; no duplicate light/dark rendering -->

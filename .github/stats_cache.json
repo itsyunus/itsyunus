@@ -1,0 +1,73 @@
+{
+  "total_stars": 1,
+  "commits_2026": 301,
+  "total_prs": 24,
+  "total_issues": 3,
+  "contributed_to": 20,
+  "total_repos": 63,
+  "public_repos": 49,
+  "languages_by_repo": [
+    [
+      "Python",
+      9
+    ],
+    [
+      "JavaScript",
+      7
+    ],
+    [
+      "TypeScript",
+      7
+    ],
+    [
+      "HTML",
+      5
+    ],
+    [
+      "C++",
+      4
+    ]
+  ],
+  "all_repo_languages": [
+    [
+      "Python",
+      9
+    ],
+    [
+      "JavaScript",
+      7
+    ],
+    [
+      "TypeScript",
+      7
+    ],
+    [
+      "HTML",
+      5
+    ],
+    [
+      "C++",
+      4
+    ],
+    [
+      "Jupyter Notebook",
+      1
+    ],
+    [
+      "Java",
+      1
+    ],
+    [
+      "Rust",
+      1
+    ],
+    [
+      "Dart",
+      1
+    ],
+    [
+      "Kotlin",
+      1
+    ]
+  ]
+}

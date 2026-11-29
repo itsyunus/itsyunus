@@ -1,199 +1,902 @@
+#!/usr/bin/env python3
+"""Generate monochrome editorial SVG assets for the itsyunus GitHub profile README."""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import os
+import re
+import urllib.request
+from collections import Counter
 from pathlib import Path
-import re, html, json, urllib.request
-from datetime import date
 
+USERNAME = "itsyunus"
 ROOT = Path(__file__).resolve().parent
-ASSETS = ROOT / 'assets'
-LIGHT = dict(paper='#ffffff', ink='#111111', muted='#707070', dim='#999999', rule='#dddddd', accent='#666666', panel='#fafafa', soft='#f3f3f3')
-DARK = dict(paper='#0d1117', ink='#e6edf3', muted='#9a9a9a', dim='#707070', rule='#353535', accent='#b6b6b6', panel='#111111', soft='#171717')
-BASE_CSS = '''
-*{box-sizing:border-box}
-text{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
-.small{font-size:12px;letter-spacing:1.5px}.body{font-size:16px}.muted{fill:var(--muted)}.dim{fill:var(--dim)}.accent{fill:var(--accent)}
-.rule{stroke:var(--rule);stroke-width:1}.paper{fill:var(--paper)}.panel{fill:var(--panel);stroke:var(--rule);stroke-width:1}
-@keyframes draw{to{stroke-dashoffset:0}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
-@keyframes march{to{stroke-dashoffset:-24}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes ping{0%{transform:scale(.7);opacity:.8}100%{transform:scale(2.3);opacity:0}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.rise{opacity:0;animation:rise .65s cubic-bezier(.2,.7,.2,1) forwards;transform-box:fill-box;transform-origin:center}
-.fade{opacity:0;animation:fade .7s ease forwards}.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.6s cubic-bezier(.6,0,.2,1) forwards}
-.pulse{animation:pulse 2.4s ease-in-out infinite}.march{stroke-dasharray:3 9;animation:march 1.5s linear infinite}
-.spin{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
-.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
-.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1s cubic-bezier(.2,.7,.2,1) forwards}
-@media(prefers-reduced-motion:reduce){.rise,.fade,.draw,.pulse,.march,.spin,.grow,.cell,.ping{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
-'''
+ASSETS = ROOT / "assets"
+DARK_ASSETS = ASSETS / "dark"
+CACHE_PATH = ROOT / ".github" / "stats_cache.json"
 
-def esc(s): return html.escape(str(s), quote=False)
-def svg(name, w, h, title, desc, content, palette):
-    css = BASE_CSS + f':root{{--paper:{palette["paper"]};--ink:{palette["ink"]};--muted:{palette["muted"]};--dim:{palette["dim"]};--rule:{palette["rule"]};--accent:{palette["accent"]};--panel:{palette["panel"]};--soft:{palette["soft"]}}}'
-    head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" fill="none" role="img" aria-labelledby="title desc"><title id="title">{esc(title)}</title><desc id="desc">{esc(desc)}</desc><style>{css}</style><rect class="paper" width="{w}" height="{h}"/>'
-    return head + content + '</svg>'
-def dual(name, w, h, title, desc, content_fn):
-    for folder, palette in [(ASSETS, LIGHT),(ASSETS/'dark', DARK)]:
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder/f'{name}.svg').write_text(svg(name,w,h,title,desc,content_fn(palette),palette))
+FALLBACK_STATS = {
+    "total_stars": 1,
+    "commits_2026": 301,
+    "total_prs": 24,
+    "total_issues": 3,
+    "contributed_to": 20,
+    "total_repos": 63,
+    "public_repos": 52,
+    "languages_by_repo": [
+        ("Python", 9),
+        ("JavaScript", 7),
+        ("TypeScript", 7),
+        ("HTML", 5),
+        ("C++", 4),
+    ],
+    "all_repo_languages": [
+        ("Python", 9),
+        ("JavaScript", 7),
+        ("TypeScript", 7),
+        ("HTML", 5),
+        ("C++", 4),
+        ("Rust", 1),
+        ("Dart", 1),
+        ("Kotlin", 1),
+        ("Java", 1),
+        ("Jupyter Notebook", 1),
+    ],
+}
 
-def section_content(n, label, p):
-    return f'''<path d="M24 48H976" class="draw" stroke="var(--rule)"/><g class="rise"><text x="25" y="33" class="small muted">0{n}</text><text x="75" y="34" font-size="19" font-weight="700" letter-spacing="2">{esc(label.upper())}</text><circle cx="958" cy="29" r="4" fill="var(--accent)" class="pulse"/></g>'''
-for n,label in [(1,'whoami'),(2,'system map'),(3,'selected work'),(4,'telemetry'),(5,'the route'),(6,'stack')]:
-    dual(f's0{n}',1000,58,f'{n:02d} — {label}',f'Section {n}: {label}',lambda p,n=n,label=label: section_content(n,label,p))
+THEMES = {
+    "light": {
+        "bone": "#000000",
+        "muted": "#000000",
+        "dim": "#000000",
+        "rule": "#000000",
+        "accent": "#000000",
+        "ghost": "#000000",
+        "ink": "#000000",
+        "paper": "#FFFFFF",
+    },
+    "dark": {
+        "bone": "#FFFFFF",
+        "muted": "#FFFFFF",
+        "dim": "#FFFFFF",
+        "rule": "#FFFFFF",
+        "accent": "#FFFFFF",
+        "ghost": "#FFFFFF",
+        "ink": "#FFFFFF",
+        "paper": "#000000",
+    },
+}
 
-def header(p):
-    return f'''<path d="M42 358H958" class="draw" stroke="var(--rule)"/><circle cx="785" cy="190" r="148" stroke="var(--rule)" class="spin" opacity=".55"/><circle cx="785" cy="190" r="112" stroke="var(--rule)" opacity=".65"/><circle cx="785" cy="42" r="4" fill="var(--accent)" class="pulse"/><path d="M774 190h22M785 179v22" stroke="var(--accent)"/><g class="rise"><text x="52" y="61" class="small muted">YUNUS  /  DATA SCIENCE  /  MACHINE LEARNING</text><text x="48" y="147" font-size="48" font-weight="700" letter-spacing="-2">Shaik Mohammad</text><text x="48" y="202" font-size="48" font-weight="700" letter-spacing="-2">Yunus</text><text x="52" y="248" class="body muted">Data Specialist · Data Analytics · Applied ML</text><text x="52" y="282" class="body">Bengaluru, India  /  NVIDIA</text></g><g class="rise" style="animation-delay:.35s"><text x="693" y="178" class="small muted">CURRENT FOCUS</text><text x="693" y="207" font-size="18" font-weight="700">GPU TELEMETRY</text><text x="693" y="236" class="small muted">PIPELINES → INSIGHT → IMPACT</text></g><g class="fade" style="animation-delay:.8s"><rect x="52" y="315" width="9" height="9" fill="var(--accent)" class="pulse"/><text x="70" y="324" class="small muted">MEASURE · MODEL · SHIP</text></g>'''
-dual('header-v1',1000,400,'Shaik Mohammad Yunus — Data and ML','Editorial profile header with a quiet animated orbit and professional focus.',header)
+MONO_FONT = 'ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'
 
-def whoami(p):
-    cols=[('ROLE','Data Specialist','NVIDIA · Bengaluru'),('FOCUS','Data systems','Telemetry · ETL · analytics'),('INTERESTS','Applied ML','NLP · models · products')]
-    out=['<rect x="24" y="20" width="952" height="205" rx="4" class="panel"/>']
-    out.append('<text x="48" y="57" class="small muted">PROFILE / 2026</text><text x="48" y="91" font-size="22" font-weight="700">I turn complex operational data into trusted decisions.</text>')
-    out.append('<path d="M48 112H952" class="rule"/>')
-    for i,(a,b,c) in enumerate(cols):
-        x=48+i*302
-        out.append(f'<g class="rise" style="animation-delay:{.15+i*.12}s"><text x="{x}" y="143" class="small muted">{a}</text><text x="{x}" y="172" font-size="18" font-weight="700">{b}</text><text x="{x}" y="198" class="small muted">{c}</text></g>')
-        if i<2: out.append(f'<path d="M{x+270} 128v78" class="rule"/>')
-    out.append('<text x="48" y="220" class="small dim">MICROSOFT AI-900  /  ORACLE CERTIFIED CLOUD ENGINEER</text>')
-    return ''.join(out)
-dual('whoami',1000,245,'About Yunus','Data specialist focused on telemetry, analytics, and applied machine learning.',whoami)
 
-def ecosystem(p):
-    # map linking source data to foundations and shipped outcomes
-    out=['<path d="M182 333H822M500 166V333M182 333V460M500 333V460M822 333V460" class="draw" stroke="var(--rule)"/>']
-    out.append('<path d="M182 333H822M500 166V333M182 333V460M500 333V460M822 333V460" class="march" stroke="var(--accent)" opacity=".55"/>')
-    nodes=[(500,110,260,110,'SIGNALS','GPU telemetry · 500K+ records'),(182,270,260,112,'DATA FOUNDATION','Python · SQL · ETL quality'),(500,270,260,112,'ANALYTICS','KPIs · dashboards · root cause'),(818,270,260,112,'PRODUCTS','Allocation · faster reporting'),(182,500,260,112,'OPERATIONS','250K+ records · Cautio'),(500,500,260,112,'RESEARCH','Character-aware NLP · PyTorch'),(818,500,260,112,'ENGINEERING','React · Rails · API systems')]
-    for i,(cx,cy,w,h,a,b) in enumerate(nodes):
-        x=cx-w/2;y=cy-h/2
-        out.append(f'<g class="rise" style="animation-delay:{.12+i*.1}s"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" class="panel"/><circle cx="{x+23}" cy="{y+25}" r="4" fill="var(--accent)" class="pulse"/><text x="{x+38}" y="{y+30}" class="small muted">{a}</text><text x="{x+20}" y="{y+69}" font-size="14">{esc(b)}</text></g>')
-    out.append('<circle cx="500" cy="333" r="23" stroke="var(--accent)" class="pulse"/><circle cx="500" cy="333" r="4" fill="var(--accent)"/>')
-    return ''.join(out)
-dual('ecosystem',1000,640,'Data and ML system map','Animated map of data sources, foundations, analytics, product outcomes, operations, research, and engineering.',ecosystem)
+def esc(value: object) -> str:
+    return html.escape(str(value), quote=False)
 
-def projects(p):
-    rows=[('01','CHARACTER-AWARE LANGUAGE MODEL','PyTorch · NLP · UD English Web Treebank','Improved perplexity on unseen words by 3% vs. a same-size baseline.'),('02','TRANSFORMER + SENTIMENT FOR TRADING','Sequence models · Flask · Go · React · AWS','Market and news signals, REST prediction API, and R back-testing.'),('03','MERAKI POLICY MANAGEMENT','React · Redux · Ruby on Rails','Dashboard features developed with product and engineering; 20+ requirements.'),('04','SCALABLE SERVERLESS FRAMEWORK','Event-driven systems · performance · cost analysis','Research accepted for publication in IJSREM, 2026.'),('05','THE COMPUTE HORIZON','Inference-time scaling · reasoning AI','Research manuscript submitted to JCTSA, 2026.')]
-    out=[]
-    for i,(num,title,tech,desc) in enumerate(rows):
-        y=22+i*194
-        out.append(f'<g class="rise" style="animation-delay:{.12+i*.18}s"><rect x="24" y="{y}" width="952" height="170" rx="3" class="panel"/><text x="50" y="{y+38}" class="small muted">WORK / {num}</text><text x="50" y="{y+74}" font-size="19" font-weight="700">{title}</text><text x="50" y="{y+104}" class="small accent">{esc(tech)}</text><path d="M50 {y+120}H950" class="rule"/><text x="50" y="{y+147}" font-size="14" class="muted">{esc(desc)}</text><circle cx="946" cy="{y+35}" r="4" fill="var(--accent)" class="pulse"/></g>')
-    return ''.join(out)
-dual('projects',1000,1000,'Selected projects','Projects, product work, and research spanning language modeling, trading systems, and serverless architecture.',projects)
 
-def telemetry(p):
-    metrics=[('500K+','GPU RECORDS ANALYZED'),('+40%','RESOURCE ALLOCATION EFFICIENCY'),('99.4%','VALIDATED DATA ACCURACY'),('12 HRS','SAVED EACH WEEK')]
-    out=['<path d="M34 284H966" class="draw" stroke="var(--rule)"/>']
-    for i,(v,l) in enumerate(metrics):
-        x=44+i*238
-        out.append(f'<g class="rise" style="animation-delay:{.1+i*.14}s"><text x="{x}" y="77" font-size="29" font-weight="700">{v}</text><text x="{x}" y="103" class="small muted">{l}</text><rect x="{x}" y="139" width="190" height="5" fill="var(--soft)"/><rect x="{x}" y="139" width="{[166,142,179,128][i]}" height="5" fill="var(--accent)" class="grow" style="animation-delay:{.4+i*.16}s"/><text x="{x}" y="194" class="small dim">NVIDIA / DATA OPERATIONS</text></g>')
-    out.append('<path d="M47 238 C130 218 170 252 240 223 S360 249 435 216 S550 241 630 207 S760 233 850 198 S920 218 957 187" stroke="var(--accent)" stroke-width="2" class="draw"/><circle r="5" fill="var(--accent)" class="pulse"><animateMotion dur="7s" repeatCount="indefinite" path="M47 238 C130 218 170 252 240 223 S360 249 435 216 S550 241 630 207 S760 233 850 198 S920 218 957 187"/></circle>')
-    return ''.join(out)
-dual('telemetry',1000,320,'Animated data telemetry','Animated operational metrics and a live scanning line, based on experience metrics in Yunus’s CV.',telemetry)
+def theme_vars(theme: str) -> str:
+    t = THEMES[theme]
+    return (
+        f':root {{ --bone:{t["bone"]}; --muted:{t["muted"]}; --dim:{t["dim"]}; '
+        f'--rule:{t["rule"]}; --accent:{t["accent"]}; --ghost:{t["ghost"]}; '
+        f'--ink:{t["ink"]}; --paper:{t["paper"]}; }}'
+    )
 
-CALENDAR_HTML = ''
 
-def get_calendar():
-    global CALENDAR_HTML
-    raw=(ROOT/'work'/'contributions.html').read_text() if (ROOT/'work'/'contributions.html').exists() else ''
-    if not raw:
+def wrap_svg(view_box: str, aria_label: str, style: str, body: str, theme: str) -> str:
+    return (
+        f'<svg viewBox="{view_box}" fill="none" xmlns="http://www.w3.org/2000/svg" '
+        f'role="img" aria-label="{esc(aria_label)}">\n'
+        f'  <style>\n'
+        f'    .mono {{ font-family: {MONO_FONT}; }}\n'
+        f'{style}\n'
+        f'    {theme_vars(theme)}\n'
+        f'  </style>\n'
+        f'{body}\n'
+        f'</svg>\n'
+    )
+
+
+def write_dual(filename: str, view_box: str, aria_label: str, style: str, body: str) -> None:
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    DARK_ASSETS.mkdir(parents=True, exist_ok=True)
+    (ASSETS / filename).write_text(wrap_svg(view_box, aria_label, style, body, "light"), encoding="utf-8")
+    (DARK_ASSETS / filename).write_text(wrap_svg(view_box, aria_label, style, body, "dark"), encoding="utf-8")
+
+
+def _request_json(url: str, *, headers: dict[str, str], body: dict | None = None) -> dict | list:
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_github_stats() -> dict:
+    stats = dict(FALLBACK_STATS)
+    if CACHE_PATH.exists():
         try:
-            req=urllib.request.Request('https://github.com/users/itsyunus/contributions',headers={'User-Agent':'Mozilla/5.0'})
-            raw=urllib.request.urlopen(req,timeout=20).read().decode()
-        except Exception: raw=''
-    CALENDAR_HTML = raw
-    vals=[]
-    for m in re.finditer(r'<td[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"',raw): vals.append((m.group(1),int(m.group(2))))
-    if len(vals)<300: raise RuntimeError('GitHub contribution calendar was unavailable; keeping the last generated activity graph.')
-    return vals
-CALENDAR=get_calendar()
-ACTIVE_DAYS=sum(level>0 for _,level in CALENDAR)
-CONTRIBUTIONS=0
-for m in re.finditer(r'<tool-tip[^>]*for="contribution-day-component-[^"]+"[^>]*>(.*?)</tool-tip>',CALENDAR_HTML,re.S):
-    txt=re.sub(r'<[^>]+>','',m.group(1)).strip()
-    n=re.match(r'(\d+) contributions?',txt)
-    if n: CONTRIBUTIONS+=int(n.group(1))
+            cached = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+            stats.update(cached)
+        except Exception:
+            pass
 
-PUBLIC_REPOS=62
-try:
-    req=urllib.request.Request('https://api.github.com/users/itsyunus',headers={'User-Agent':'profile-readme-updater','Accept':'application/vnd.github+json'})
-    PUBLIC_REPOS=json.loads(urllib.request.urlopen(req,timeout=20).read().decode())['public_repos']
-except Exception:
-    pass
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    year = dt.date.today().year
+    from_iso = f"{year}-01-01T00:00:00Z"
+    to_iso = f"{year}-12-31T23:59:59Z"
 
-def stats(p):
-    values=[(str(CONTRIBUTIONS or 0),'CONTRIBUTIONS / 12 MONTHS'),(str(ACTIVE_DAYS),'ACTIVE DAYS'),(str(PUBLIC_REPOS),'PUBLIC REPOSITORIES')]
-    out=['<path d="M38 242H962" class="draw" stroke="var(--rule)"/>']
-    for i,(num,label) in enumerate(values):
-        x=55+i*310
-        out.append(f'<g class="rise" style="animation-delay:{.12+i*.18}s"><text x="{x}" y="110" font-size="40" font-weight="700">{num}</text><text x="{x}" y="142" class="small muted">{label}</text><rect x="{x}" y="174" width="250" height="1" fill="var(--rule)"/><rect x="{x}" y="174" width="{[206,170,222][i]}" height="2" fill="var(--accent)" class="grow" style="animation-delay:{.45+i*.18}s"/></g>')
-    out.append('<text x="55" y="216" class="small dim">PUBLIC PROFILE SNAPSHOT · UPDATED WITH CONTRIBUTION CALENDAR</text>')
-    return ''.join(out)
-dual('github-stats',1000,280,'GitHub activity summary','Public contribution activity, days active, and public repository count.',stats)
+    if token:
+        query = """
+        query($login: String!, $from: DateTime!, $to: DateTime!) {
+          user(login: $login) {
+            repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
+              totalCount
+              nodes {
+                isPrivate
+                stargazerCount
+                primaryLanguage { name }
+              }
+            }
+            allRepos: repositories(first: 1, ownerAffiliations: OWNER) { totalCount }
+            pullRequests(first: 1) { totalCount }
+            issues(first: 1) { totalCount }
+            contributionsCollection(from: $from, to: $to) {
+              totalCommitContributions
+              commitContributionsByRepository(maxRepositories: 100) {
+                repository { nameWithOwner }
+              }
+            }
+          }
+        }
+        """
+        try:
+            res = _request_json(
+                "https://api.github.com/graphql",
+                headers={
+                    "Authorization": f"bearer {token}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "itsyunus-profile-updater",
+                },
+                body={"query": query, "variables": {"login": USERNAME, "from": from_iso, "to": to_iso}},
+            )
+            user = res.get("data", {}).get("user")
+            if user:
+                nodes = user["repositories"]["nodes"]
+                lang_counts: Counter[str] = Counter()
+                public_repos = 0
+                stars = 0
+                for node in nodes:
+                    stars += int(node.get("stargazerCount") or 0)
+                    if not node.get("isPrivate"):
+                        public_repos += 1
+                        lang = (node.get("primaryLanguage") or {}).get("name")
+                        if lang:
+                            lang_counts[lang] += 1
+                cc = user["contributionsCollection"]
+                stats.update(
+                    {
+                        "total_stars": stars,
+                        "commits_2026": int(cc.get("totalCommitContributions") or 0),
+                        "total_prs": int(user["pullRequests"]["totalCount"]),
+                        "total_issues": int(user["issues"]["totalCount"]),
+                        "contributed_to": len(cc.get("commitContributionsByRepository") or []),
+                        "total_repos": int(user["allRepos"]["totalCount"]),
+                        "public_repos": public_repos,
+                        "languages_by_repo": lang_counts.most_common(5),
+                        "all_repo_languages": lang_counts.most_common(),
+                    }
+                )
+                CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                CACHE_PATH.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+                return stats
+        except Exception:
+            pass
 
-def activity(p):
-    # GitHub returns calendar cells in chronological column order; retain the latest 371.
-    vals=CALENDAR[-371:]
-    if len(vals)<371: vals=[('2026-01-01',0)]*(371-len(vals))+vals
-    cell=11; gap=5; x0=43; y0=50
-    out=['<text x="43" y="27" class="small muted">DAILY CONTRIBUTION INTENSITY / LAST 12 MONTHS</text><text x="957" y="27" class="small accent" text-anchor="end">TODAY</text>']
-    for i,(d,level) in enumerate(vals):
-        col,row=divmod(i,7); x=x0+col*(cell+gap); y=y0+row*(cell+gap)
-        fill=['var(--soft)','var(--rule)','var(--dim)','var(--muted)','var(--accent)'][min(level,4)]
-        out.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="{fill}" class="cell" style="--i:{i};animation:fade .35s ease {i*2}ms both"/>')
-    last_col,last_row=divmod(len(vals)-1,7)
-    last_x=x0+last_col*(cell+gap); last_y=y0+last_row*(cell+gap)
-    out.append(f'<rect x="{last_x-3}" y="{last_y-3}" width="{cell+6}" height="{cell+6}" rx="4" fill="none" stroke="var(--accent)" class="ping"/>')
-    out.append(f'<path d="M43 194H957" class="rule"/>')
-    # aggregate by week, draw a contribution trend line scaled only to the visible calendar levels
-    weeks=[]
-    for col in range(53): weeks.append(sum(level for _,level in vals[col*7:(col+1)*7]))
-    maxv=max(weeks) or 1
-    pts=[]
-    for i,v in enumerate(weeks): pts.append((43+i*17.5,182-(v/maxv)*48))
-    path='M'+' '.join((f'{x:.1f},{y:.1f}' if i==0 else f'L{x:.1f},{y:.1f}') for i,(x,y) in enumerate(pts))
-    out.append(f'<path d="{path}" stroke="var(--accent)" stroke-width="2" class="draw"/><circle r="4" fill="var(--accent)" class="pulse"><animateMotion dur="10s" repeatCount="indefinite" path="{path}"/></circle>')
-    out.append('<text x="43" y="222" class="small dim">LESS</text>')
-    for i in range(5): out.append(f'<rect x="{846+i*17}" y="211" width="11" height="11" rx="2" fill="{["var(--soft)","var(--rule)","var(--dim)","var(--muted)","var(--accent)"][i]}"/>')
-    out.append('<text x="944" y="222" class="small dim" text-anchor="end">MORE</text>')
-    return ''.join(out)
-dual('activity-v2',1000,245,'Animated GitHub contribution graph','Animated daily GitHub contribution heatmap and weekly trend based on the public contribution calendar.',activity)
+    # Public REST fallback (updates public repo count, stars, and language distribution)
+    try:
+        headers = {
+            "User-Agent": "itsyunus-profile-updater",
+            "Accept": "application/vnd.github+json",
+        }
+        user_info = _request_json(f"https://api.github.com/users/{USERNAME}", headers=headers)
+        repos = _request_json(
+            f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=owner",
+            headers=headers,
+        )
+        lang_counts: Counter[str] = Counter()
+        stars = 0
+        for r in repos:
+            stars += int(r.get("stargazers_count") or 0)
+            if not r.get("fork") and r.get("language"):
+                lang_counts[r["language"]] += 1
+        stats["public_repos"] = int(user_info.get("public_repos") or stats["public_repos"])
+        stats["total_stars"] = stars
+        if lang_counts:
+            stats["languages_by_repo"] = lang_counts.most_common(5)
+            stats["all_repo_languages"] = lang_counts.most_common()
+    except Exception:
+        pass
 
-def timeline(p):
-    items=[('2023','LANGUAGE MODEL','Character-aware NLP research'),('2024','BOARD INFINITY','Software engineering internship'),('MAR 2026','LAUNCHED GLOBAL','Product engineering / Meraki'),('JUN 2026','CAUTIO','Operations analytics'),('AUG 2026','B.TECH (HONS.)','Computer Science · LPU'),('OCT 2026','NVIDIA','GPU data specialist')]
-    xs=[88,286,485,684,883,1082]
-    out=['<path d="M58 126H1142" stroke="var(--rule)" class="axis draw"/>','<path d="M58 126H1142" stroke="var(--accent)" stroke-width="1" class="march"/>']
-    for i,((when,org,desc),x) in enumerate(zip(items,xs)):
-        up=i%2==0; y=126-48 if up else 126+60; align='start' if x<950 else 'end'; tx=x+(12 if align=='start' else -12)
-        current=i==len(items)-1
-        ring=f'<circle cx="{x}" cy="126" r="13" stroke="var(--accent)" class="ping" opacity=".6"/>' if current else ''
-        radius=7 if current else 5
-        out.append(f'<g class="rise" style="animation-delay:{.16+i*.16}s"><circle cx="{x}" cy="126" r="{radius}" fill="var(--paper)" stroke="var(--accent)" stroke-width="2"/>{ring}<path d="M{x} 126V{y+(18 if up else -25)}" class="rule"/><text x="{tx}" y="{y}" text-anchor="{align}" class="small accent">{when}</text><text x="{tx}" y="{y+20}" text-anchor="{align}" font-size="13" font-weight="700">{org}</text><text x="{tx}" y="{y+40}" text-anchor="{align}" font-size="11" class="muted">{esc(desc)}</text></g>')
-    out.append('<text x="1138" y="105" text-anchor="end" class="small accent pulse">NOW</text><circle cx="1138" cy="126" r="3" fill="var(--accent)"/>')
-    return ''.join(out)
-dual('timeline-v2',1200,250,'Development timeline','Animated timeline from neural language modeling and software engineering to product analytics and NVIDIA GPU data work.',timeline)
+    return stats
 
-def experience(p):
-    rows=[('01','OCT 2026 — PRESENT','DATA SPECIALIST','NVIDIA · Bengaluru','500K+ GPU telemetry records · 10+ KPI dashboards · 99.4% data accuracy'),('02','JUN 2026 — PRESENT','DATA ANALYST','CAUTIO · Bengaluru','250K+ operational records · 45% less manual reporting · 10+ hours saved weekly'),('03','MAR — MAY 2026','BUSINESS ANALYST INTERN','LAUNCHED GLOBAL · Bengaluru','React/Redux + Rails policy features · 20+ business requirements'),('04','JUN — AUG 2024','SOFTWARE ENGINEERING INTERN','BOARD INFINITY · Remote','C++ · algorithms · object-oriented programming · Git code reviews')]
-    out=[]
-    for i,(num,when,role,company,desc) in enumerate(rows):
-        y=17+i*86
-        out.append(f'<g class="rise" style="animation-delay:{.12+i*.16}s"><path d="M40 {y+75}H960" class="rule"/><text x="46" y="{y+23}" class="small dim">{num}</text><text x="96" y="{y+23}" class="small muted">{when}</text><text x="335" y="{y+24}" font-size="15" font-weight="700">{role}</text><text x="690" y="{y+23}" class="small accent">{company}</text><text x="96" y="{y+56}" font-size="12" class="muted">{esc(desc)}</text></g>')
-    return ''.join(out)
-dual('experience-v2',1000,370,'Professional experience','Four roles with employers, dates, scope, and outcomes.',experience)
 
-def stack(p):
-    groups=[('DATA / ANALYTICS',['Python','SQL','MySQL','Power BI','Tableau','Excel','Pandas']),('ML / RESEARCH',['PyTorch','NLP','Transformers','NumPy','scikit-learn']),('ENGINEERING / CLOUD',['C++','React','Redux','Rails','Flask','Go','AWS','Docker','Git'])]
-    out=[]
-    for gi,(label,tags) in enumerate(groups):
-        y=35+gi*68
-        out.append(f'<text x="42" y="{y}" class="small muted">{label}</text>')
-        x=300
-        for j,tag in enumerate(tags):
-            width=23+len(tag)*8
-            out.append(f'<g class="rise" style="animation-delay:{.08+(gi*len(tags)+j)*.035}s"><rect x="{x}" y="{y-20}" width="{width}" height="30" rx="2" class="panel"/><text x="{x+12}" y="{y}" font-size="12">{esc(tag)}</text></g>')
-            x += width+10
-    return ''.join(out)
-dual('stack',1000,238,'Technical stack','Tools grouped into analytics, machine learning, and software engineering.',stack)
+def build_header() -> None:
+    style = """    .draw { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 1.4s cubic-bezier(.6,0,.2,1) forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .rise { opacity: 0; animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { from { opacity:0;transform:translateY(12px); } to { opacity:1;transform:translateY(0); } }
+    .fade { opacity: 0; animation: fade .7s ease forwards; }
+    @keyframes fade { to { opacity: 1; } }
+    .a1{animation-delay:.2s} .a2{animation-delay:.5s} .a3{animation-delay:.9s} .a4{animation-delay:1.2s} .a5{animation-delay:1.4s} .a6{animation-delay:1.7s}
+    @media (prefers-reduced-motion: reduce) {
+      .draw,.rise,.fade { animation: none; }
+      .draw{stroke-dashoffset:0} .rise,.fade{opacity:1}
+    }"""
+    body = """  <line class="draw a1" x1="48" y1="58" x2="952" y2="58" stroke="var(--rule)" stroke-width="1"/>
+  <g class="fade a1">
+    <text class="mono" fill="var(--muted)" x="48" y="44" font-size="11" letter-spacing="3.5">PORTFOLIO — INDEX Nº 001</text>
+    <text class="mono" fill="var(--muted)" x="952" y="44" font-size="11" letter-spacing="3.5" text-anchor="end">BENGALURU, IN — 12.97° N</text>
+  </g>
 
-def footer(p):
-    return '<path d="M30 22H970" class="draw" stroke="var(--rule)"/><circle cx="55" cy="62" r="5" fill="var(--accent)" class="pulse"/><circle cx="55" cy="62" r="15" stroke="var(--accent)" class="pulse" opacity=".5"/><text x="86" y="59" class="small muted">CURRENT STATUS</text><text x="86" y="83" font-size="16" font-weight="700">Building reliable data systems and applied ML.</text><text x="954" y="70" class="small accent" text-anchor="end">BENGALURU, INDIA · 2026</text>'
-dual('footer',1000,110,'Current status','Current focus: reliable data systems and applied machine learning in Bengaluru.',footer)
-# Dynamic card refreshed by update_visuals.py; snapshot generated from current public profile.
+  <g class="rise a2">
+    <text fill="var(--bone)" class="mono" x="46" y="176" font-size="66" letter-spacing="-2">Shaik Mohammad Yunus</text>
+  </g>
+  <g class="fade a3">
+    <text fill="var(--muted)" class="mono" x="48" y="214" font-size="19">Data Specialist &amp; ML Builder — Bengaluru, India.</text>
+  </g>
+
+  <g class="fade a4">
+    <text fill="var(--dim)" class="mono" x="48" y="274" font-size="12.5" letter-spacing="1">focus  ▸</text>
+    <text fill="var(--accent)" class="mono" x="128" y="274" font-size="12.5" letter-spacing="1">GPU telemetry · ETL pipelines · applied ML · full-stack systems</text>
+  </g>
+  <g class="fade a5">
+    <text fill="var(--dim)" class="mono" x="48" y="300" font-size="12.5" letter-spacing="1">NVIDIA · formerly Cautio · Azure AI-900 &amp; Oracle Cloud certified</text>
+  </g>
+
+  <line class="draw a5" x1="48" y1="342" x2="952" y2="342" stroke="var(--rule)" stroke-width="1"/>
+  <g class="fade a6">
+    <text fill="var(--muted)" class="mono" x="48" y="374" font-size="11.5" letter-spacing="3">DATA &amp; TELEMETRY</text>
+    <text fill="var(--accent)" class="mono" x="242" y="374" font-size="11.5">·</text>
+    <text fill="var(--muted)" class="mono" x="270" y="374" font-size="11.5" letter-spacing="3">APPLIED ML</text>
+    <text fill="var(--accent)" class="mono" x="412" y="374" font-size="11.5">·</text>
+    <text fill="var(--muted)" class="mono" x="440" y="374" font-size="11.5" letter-spacing="3">FULL-STACK SYSTEMS</text>
+    <text fill="var(--muted)" class="mono" x="952" y="374" font-size="11.5" letter-spacing="3" text-anchor="end">LPU — AUG 2026</text>
+  </g>"""
+    write_dual("header-v1.svg", "0 0 1000 400", "Shaik Mohammad Yunus — Data Specialist and ML Builder", style, body)
+
+
+def build_sections() -> None:
+    sections = [
+        ("01", "WHOAMI", "~/01-whoami", 248, 831),
+        ("02", "SYSTEM MAP", "~/02-ecosystem", 308, 807),
+        ("03", "PROJECTS", "~/03-projects", 278, 823),
+        ("04", "TELEMETRY", "~/04-telemetry", 278, 815),
+        ("05", "THE ROUTE", "~/05-journey", 278, 840),
+        ("06", "STACK", "~/06-stack", 233, 857),
+    ]
+    style = """    .draw { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 760; stroke-dashoffset: 760; animation: d 1.3s cubic-bezier(.6,0,.2,1) .2s forwards; }
+    @keyframes d { to { stroke-dashoffset: 0; } }
+    .f { opacity: 0; animation: f .8s ease .1s forwards; }
+    @keyframes f { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .draw,.f { animation: none; } .draw { stroke-dashoffset: 0; } .f { opacity: 1; }
+    }"""
+    for num, label, slug, x1, x2 in sections:
+        body = f"""  <g class="f">
+    <text class="mono" x="48" y="68" font-size="52" fill="var(--ghost)">{num}</text>
+    <text class="mono" x="128" y="58" font-size="14" fill="var(--accent)" letter-spacing="6">{label}</text>
+    <text class="mono" x="952" y="58" font-size="11" fill="var(--muted)" letter-spacing="2" text-anchor="end">{slug}</text>
+  </g>
+  <line class="draw" x1="{x1}" y1="53" x2="{x2}" y2="53"/>"""
+        write_dual(f"s{num}.svg", "0 0 1000 92", f"Section {num} — {label}", style, body)
+
+
+def build_whoami() -> None:
+    style = """    .rise { opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
+    .a1{animation-delay:.1s} .a2{animation-delay:.2s} .a3{animation-delay:.35s} .a4{animation-delay:.5s} .a5{animation-delay:.65s} .a6{animation-delay:.8s}
+    @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; } }"""
+    body = """  <text class="mono rise a1" x="48" y="32" font-size="16" fill="var(--bone)">Data Specialist at NVIDIA in Bengaluru; B.Tech (Hons.) CS graduate from LPU.</text>
+  <text class="mono rise a2" x="48" y="60" font-size="16" fill="var(--bone)">building across data &amp; code — Python · SQL · PyTorch · Power BI · React · TypeScript.</text>
+  <text class="mono rise a3" x="48" y="88" font-size="15" fill="var(--muted)">turning noisy telemetry and operational signals into clear decisions and shipped tools.</text>
+
+  <line class="rise a4" x1="48" y1="116" x2="952" y2="116" stroke="var(--rule)" stroke-width="1" opacity=".5"/>
+
+  <text class="mono rise a4" x="48"  y="148" font-size="11" fill="var(--muted)" letter-spacing="2.5">FOCUS</text>
+  <text class="mono rise a4" x="154" y="148" font-size="15" fill="var(--bone)">GPU Telemetry · ETL Automation · Applied ML · Full-Stack Systems</text>
+
+  <text class="mono rise a5" x="48"  y="182" font-size="11" fill="var(--muted)" letter-spacing="2.5">STATUS</text>
+  <text class="mono rise a5" x="154" y="182" font-size="15" fill="var(--accent)">building at NVIDIA · open to impactful collaborations &amp; applied ML</text>
+
+  <text class="mono rise a6" x="48"  y="216" font-size="11" fill="var(--muted)" letter-spacing="2.5">CERTS</text>
+  <text class="mono rise a6" x="154" y="216" font-size="15" fill="var(--bone)">Microsoft Azure AI-900 · Oracle Cloud (OCI) · IJSREM 2026 Published</text>"""
+    write_dual("whoami.svg", "0 0 1000 236", "whoami — bio, focus, status, certifications", style, body)
+
+
+def build_ecosystem() -> None:
+    style = """    .node { fill: none; stroke: var(--rule); stroke-width: 1; }
+    .nodeC { fill: none; stroke: var(--rule); stroke-width: 1; }
+    .wire { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 500; stroke-dashoffset: 500; animation: draw 1.6s cubic-bezier(.6,0,.2,1) forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .w1{animation-delay:.2s}.w2{animation-delay:.32s}.w3{animation-delay:.44s}.w4{animation-delay:.56s}.w5{animation-delay:.68s}.w6{animation-delay:.8s}.w7{animation-delay:.92s}.w8{animation-delay:1.04s}.w9{animation-delay:1.16s}
+    .flow { stroke: var(--muted); stroke-width: 1; opacity: .2; stroke-dasharray: 3 9; animation: march 1.4s linear infinite; }
+    @keyframes march { to { stroke-dashoffset: -12; } }
+    .pop { opacity: 0; animation: pop .7s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes pop { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .p0{animation-delay:.1s}.p1{animation-delay:.9s}.p2{animation-delay:1.0s}.p3{animation-delay:1.1s}.p4{animation-delay:1.2s}.p5{animation-delay:1.3s}.p6{animation-delay:1.4s}.p7{animation-delay:1.5s}.p8{animation-delay:1.6s}.p9{animation-delay:1.7s}.p10{animation-delay:1.9s}.p11{animation-delay:2.0s}.p12{animation-delay:2.1s}.p13{animation-delay:2.2s}
+    @media (prefers-reduced-motion: reduce) {
+      .wire,.flow,.pop { animation: none; }
+      .wire{stroke-dashoffset:0} .pop{opacity:1} .flow{opacity:.1}
+    }"""
+
+    nodes = [
+        ("p1", 75, 138, "leetcode autosol", "GH Actions · daily sync"),
+        ("p2", 30, 268, "autotyper", "Python · PyQt5 · tray"),
+        ("p3", 85, 388, "cookie pusher", "Chrome ext · WebCrypto"),
+        ("p4", 300, 76, "gpu telemetry", "NVIDIA · 500K+ records"),
+        ("p5", 545, 83, "fleet heatmap", "Cautio · geospatial BI"),
+        ("p6", 755, 158, "char-aware lm", "PyTorch · -3% perplexity"),
+        ("p7", 760, 293, "time-llm trader", "Sentiment · Go · AWS"),
+        ("p8", 270, 438, "scheme rag", "Streamlit · PDF Q&A"),
+        ("p9", 630, 393, "air bharat", "Flight ops · RAG · JS"),
+        ("p11", 100, 554, "neighborfit", "React · TS · ranking"),
+        ("p12", 410, 525, "rustome oem", "Rust · multi-SQL ORM"),
+        ("p13", 720, 554, "meraki policy", "LaunchED · Rails · Redux"),
+    ]
+    wires = [
+        ("w1", 419, 252, 244, 192),
+        ("w2", 405, 284, 210, 291),
+        ("w3", 433, 308, 240, 388),
+        ("w4", 483, 252, 407, 130),
+        ("w5", 522, 252, 614, 137),
+        ("w6", 595, 254, 755, 210),
+        ("w7", 595, 291, 760, 310),
+        ("w8", 479, 308, 380, 438),
+        ("w9", 550, 308, 678, 393),
+        ("w9", 471, 308, 218, 554),
+        ("w9", 500, 308, 500, 525),
+        ("w9", 529, 308, 782, 554),
+    ]
+
+    cutout_rects = ['      <rect x="405" y="252" width="190" height="56" fill="black"/>']
+    for _, x, y, _, _ in nodes:
+        cutout_rects.append(f'      <rect x="{x}" y="{y}" width="180" height="54" fill="black"/>')
+
+    wire_lines = [
+        f'    <line class="wire {cls}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>'
+        for cls, x1, y1, x2, y2 in wires
+    ]
+    flow_lines = [
+        f'    <line class="flow" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>'
+        for _, x1, y1, x2, y2 in wires
+    ]
+    node_blocks = []
+    for cls, x, y, title, sub in nodes:
+        cx = x + 90
+        node_blocks.append(
+            f'  <g class="pop {cls}"><rect class="node" x="{x}" y="{y}" width="180" height="54" rx="2"/>'
+            f'<text fill="var(--bone)" class="mono" x="{cx}" y="{y+23}" font-size="12" letter-spacing="1" text-anchor="middle">{esc(title)}</text>'
+            f'<text fill="var(--muted)" class="mono" x="{cx}" y="{y+42}" font-size="9" letter-spacing="1" text-anchor="middle">{esc(sub)}</text></g>'
+        )
+
+    body = "\n".join(
+        [
+            "  <defs>",
+            '    <mask id="node-cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="680">',
+            '      <rect x="0" y="0" width="1000" height="680" fill="white"/>',
+            *cutout_rects,
+            "    </mask>",
+            "  </defs>",
+            "",
+            '  <line x1="48" y1="40" x2="952" y2="40" stroke="var(--rule)"/>',
+            '  <text fill="var(--muted)" class="mono" x="48" y="28" font-size="11" letter-spacing="3.5">SYSTEM MAP — EVERYTHING FROM ONE PIPELINE</text>',
+            '  <text fill="var(--muted)" class="mono" x="952" y="28" font-size="11" letter-spacing="3.5" text-anchor="end">FIG. 01</text>',
+            "",
+            '  <g mask="url(#node-cutouts)">',
+            *wire_lines,
+            "  </g>",
+            '  <g mask="url(#node-cutouts)">',
+            *flow_lines,
+            "  </g>",
+            "",
+            '  <text fill="var(--accent)" class="mono pop p10" x="165" y="118" font-size="10" letter-spacing="3" text-anchor="middle">AUTOMATION</text>',
+            '  <text fill="var(--accent)" class="mono pop p10" x="512" y="60" font-size="10" letter-spacing="3" text-anchor="middle">DATA &amp; TELEMETRY</text>',
+            '  <text fill="var(--accent)" class="mono pop p10" x="845" y="142" font-size="10" letter-spacing="3" text-anchor="middle">APPLIED ML</text>',
+            '  <text fill="var(--accent)" class="mono pop p10" x="500" y="603" font-size="10" letter-spacing="3" text-anchor="middle">FULL-STACK</text>',
+            '  <text fill="var(--accent)" class="mono pop p10" x="500" y="625" font-size="10" letter-spacing="3" text-anchor="middle">RESEARCH &amp; CLIENT WORK</text>',
+            "",
+            '  <g class="pop p0">',
+            '    <rect class="nodeC" x="405" y="252" width="190" height="56" rx="2"/>',
+            '    <text fill="var(--bone)" class="mono" x="500" y="276" font-size="13" letter-spacing="2" text-anchor="middle">YUNUS.SYS</text>',
+            '    <text fill="var(--muted)" class="mono" x="500" y="294" font-size="8.5" letter-spacing="0.5" text-anchor="middle">data · ml · build pipeline</text>',
+            "  </g>",
+            "",
+            *node_blocks,
+            "",
+            '  <line x1="48" y1="650" x2="952" y2="650" stroke="var(--rule)"/>',
+            '  <text fill="var(--dim)" class="mono" x="952" y="672" font-size="10" letter-spacing="2" text-anchor="end">DASHED LINES — DATA IN MOTION</text>',
+        ]
+    )
+    write_dual(
+        "ecosystem.svg",
+        "0 0 1000 680",
+        "System map: automation tools, data and telemetry pipelines, applied ML, full-stack systems",
+        style,
+        body,
+    )
+
+
+def build_projects() -> None:
+    items = [
+        (
+            "01 / CHARACTER-AWARE LANGUAGE MODEL",
+            "Character-level neural language model combining Highway and convolutional blocks, evaluated on UD EWT.",
+            "Lowered perplexity on unseen words by 3% compared with same-size state-of-the-art baselines.",
+            "PYTORCH · NLP · CONVOLUTIONAL · HIGHWAY NETWORKS · UD EWT",
+        ),
+        (
+            "02 / TIME-LLM & SENTIMENT TRADING",
+            "Algorithmic trading research pairing Time-LLM sequence models with financial news sentiment analysis.",
+            "Back-tested strategies in R, served via Flask and Go APIs to React, and hosted on AWS SageMaker.",
+            "PYTORCH · R · FLASK · GO · REACT · AWS SAGEMAKER",
+        ),
+        (
+            "03 / GPU TELEMETRY & ETL SUITE",
+            "Telemetry analysis across 500K+ GPU performance records at NVIDIA using Python, SQL, and Power BI.",
+            "Lifted resource allocation efficiency by 40%, cut reporting turnaround 38%, and reached 99.4% accuracy.",
+            "PYTHON · SQL · POWER BI · ETL AUTOMATION · DATA QUALITY",
+        ),
+        (
+            "04 / FLEET INCIDENT HEATMAP",
+            "Geospatial fleet-safety analytics platform visualizing incident hot zones and vehicle diagnostics in India.",
+            "Built around Cautio operational telemetry to turn 250K+ records into fast hotspot investigation views.",
+            "JAVASCRIPT · GEOSPATIAL · TELEMETRY · POWER BI · VERCEL",
+        ),
+        (
+            "05 / AIR BHARAT (FLIGHT-OPS RAG)",
+            "Flight-operations and passenger-assistance application combining retrieval-augmented generation with LLMs.",
+            "Surfaces structured operational procedures and travel support responses through a deployed web interface.",
+            "JAVASCRIPT · RAG · HOSTED LLMS · FLIGHT OPS · VERCEL",
+        ),
+        (
+            "06 / NEIGHBORFIT",
+            "Neighborhood matching platform that scores and ranks localities against weighted lifestyle preferences.",
+            "Built in React and TypeScript to compare affordability, commute priorities, and neighborhood fit scores.",
+            "REACT · TYPESCRIPT · TAILWIND · RANKING MODEL · VERCEL",
+        ),
+        (
+            "07 / SCHEME RESEARCH ASSISTANT",
+            "Streamlit RAG workspace for asking natural-language questions across uploaded public-scheme PDFs.",
+            "Indexes institutional documents into searchable chunks for rapid policy lookup and citation-backed Q&A.",
+            "PYTHON · STREAMLIT · RAG · PDF PARSING · NLP",
+        ),
+        (
+            "08 / RUSTOME OEM",
+            "Lightweight Rust ORM and query-generation engine supporting PostgreSQL, MySQL, and SQLite backends.",
+            "Provides typed query builders and schema-aware execution paths with zero heavyweight runtime overhead.",
+            "RUST · POSTGRESQL · MYSQL · SQLITE · ORM",
+        ),
+        (
+            "09 / MERAKI POLICY MANAGEMENT",
+            "Dashboard policy-management features built at LaunchED Global across React, Redux, and Ruby on Rails.",
+            "Partnered across 20+ business requirements while automating SQL and Excel operational reporting.",
+            "REACT · REDUX · RUBY ON RAILS · SQL · POWER BI",
+        ),
+        (
+            "10 / LEETCODE AUTOSOL",
+            "Automated GitHub Actions workflow that fetches, organizes, and commits daily LeetCode challenge solutions.",
+            "Includes a Telegram daemon and notification pipeline to track daily problem status automatically.",
+            "PYTHON · GITHUB ACTIONS · GRAPHQL · TELEGRAM BOT · AUTOMATION",
+        ),
+        (
+            "11 / LEETCODE COOKIE PUSHER",
+            "Chrome extension that captures a LeetCode session token and pushes it encrypted to a GitHub repository.",
+            "Uses public-key encryption so automated problem-sync workflows stay authenticated without manual copy.",
+            "JAVASCRIPT · CHROME EXTENSION · WEBCRYPTO · GITHUB API",
+        ),
+        (
+            "12 / BRITISH AUCTION RFQ SYSTEM",
+            "Reverse-auction procurement platform for managing supplier quotations and time-boxed competitive bidding.",
+            "Streamlines vendor comparison, quote validation, and transparent price discovery across RFQ rounds.",
+            "JAVASCRIPT · PROCUREMENT · RFQ · REVERSE AUCTION · VERCEL",
+        ),
+        (
+            "13 / SHAMIR'S SECRET SHARING (C++)",
+            "Arbitrary-precision polynomial interpolation solver in C++ for threshold secret reconstruction.",
+            "Handles multi-base encoded shares and large integer arithmetic without precision loss.",
+            "C++ · BIG-INT ARITHMETIC · POLYNOMIAL INTERPOLATION · CRYPTOGRAPHY",
+        ),
+        (
+            "14 / SQL KPI & FUNNEL ANALYTICS",
+            "Analytical SQL and Python suite for e-commerce funnel conversion tracking and Power BI KPI modeling.",
+            "Structures product-view, cart, and sales cohorts into reproducible SQL views and executive measures.",
+            "SQL · PYTHON · MYSQL · POWER BI · FUNNEL ANALYTICS",
+        ),
+        (
+            "15 / NEWSLY & EXPENSE TRACKER",
+            "Mobile utility suite built in Flutter: an offline-first student budget tracker and AI news reader.",
+            "Pairs local persistence and category summaries with NewsAPI headlines, AI briefs, and text-to-speech.",
+            "FLUTTER · DART · NEWSAPI · TTS · OFFLINE STORAGE",
+        ),
+    ]
+
+    delays = "\n".join(f"    .r{i}{{animation-delay:{i*0.05:.2f}s}}" for i in range(1, 16))
+    style = f"""    .row {{ opacity:0; animation:reveal .55s cubic-bezier(.2,.7,.2,1) forwards; }}
+    .rule {{ stroke:var(--ink); stroke-width:1; }}
+    .title {{ fill:var(--ink); font-size:17px; font-weight:700; letter-spacing:.8px; }}
+    .copy {{ fill:var(--ink); font-size:12px; }}
+    .meta {{ fill:var(--ink); font-size:11px; letter-spacing:.4px; }}
+    @keyframes reveal {{ from {{ opacity:0; }} to {{ opacity:1; }} }}
+{delays}
+    @media (prefers-reduced-motion:reduce) {{ .row {{ animation:none; opacity:1; }} }}"""
+
+    blocks = ['  <g class="mono">']
+    for idx, (title, line1, line2, meta) in enumerate(items):
+        y = 20 + idx * 110
+        blocks.append(
+            f'    <g class="row r{idx+1}" transform="translate(0 {y})">\n'
+            f'      <text class="title" x="48" y="24">{esc(title)}</text>\n'
+            f'      <text class="copy" x="48" y="49">{esc(line1)}</text>\n'
+            f'      <text class="copy" x="48" y="68">{esc(line2)}</text>\n'
+            f'      <text class="meta" x="48" y="87">{esc(meta)}</text>\n'
+            f'      <line class="rule" x1="48" y1="104" x2="952" y2="104"/>\n'
+            f'    </g>'
+        )
+    blocks.append("  </g>")
+    write_dual("projects.svg", "0 0 1000 1690", "Fifteen projects by Shaik Mohammad Yunus", style, "\n".join(blocks))
+
+
+def build_telemetry(stats: dict) -> None:
+    lang_pairs = stats.get("all_repo_languages") or FALLBACK_STATS["all_repo_languages"]
+    total_lang_repos = sum(c for _, c in lang_pairs) or 1
+    top5 = lang_pairs[:5]
+    other_count = max(0, total_lang_repos - sum(c for _, c in top5))
+    rows = [(name.lower(), count) for name, count in top5]
+    if other_count > 0:
+        rows.append(("rust · dart · other", other_count))
+
+    # Normalize percentages to sum cleanly to 100
+    pcts = [round(c * 100 / total_lang_repos) for _, c in rows]
+    if pcts and sum(pcts) != 100:
+        pcts[0] += 100 - sum(pcts)
+    max_pct = max(pcts) or 1
+
+    bar_rows = []
+    for idx, ((label, _), pct) in enumerate(zip(rows, pcts), start=1):
+        y_text = 108 + (idx - 1) * 38
+        y_bar = y_text + 8
+        width = max(18, round((pct / max_pct) * 230))
+        fill = "var(--accent)" if idx == 1 else "var(--bone)"
+        bar_rows.append(
+            f'    <text fill="var(--bone)" x="48" y="{y_text}">{esc(label)}</text>'
+            f'<rect class="bar g{idx}" x="48" y="{y_bar}" width="{width}" height="6" fill="{fill}"/>'
+            f'<text fill="var(--muted)" x="{48 + width + 10}" y="{y_bar + 7}" font-size="10">{pct}%</text>'
+        )
+
+    style = """    .bar { transform: scaleX(0); transform-box: fill-box; transform-origin: left center; animation: grow 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes grow { to { transform: scaleX(1); } }
+    .g1{animation-delay:.3s}.g2{animation-delay:.45s}.g3{animation-delay:.6s}.g4{animation-delay:.75s}.g5{animation-delay:.9s}.g6{animation-delay:1.05s}
+    .spark { stroke-dasharray: 700; stroke-dashoffset: 700; animation: draw 2.2s cubic-bezier(.6,0,.2,1) .5s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .dot { opacity: 0; animation: fade .4s ease forwards; }
+    .d1{animation-delay:1.0s}.d2{animation-delay:1.3s}.d3{animation-delay:1.6s}.d4{animation-delay:1.9s}.d5{animation-delay:2.2s}.d6{animation-delay:2.5s}
+    @keyframes fade { to { opacity: 1; } }
+    .rise { opacity: 0; animation: rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .n1{animation-delay:.5s}.n2{animation-delay:.7s}.n3{animation-delay:.9s}.n4{animation-delay:1.1s}
+    .ping { transform-box: fill-box; transform-origin: center; animation: ping 2.2s ease-out infinite; }
+    @keyframes ping { 0%{transform:scale(.4);opacity:.9} 80%,100%{transform:scale(2.8);opacity:0} }
+    @media (prefers-reduced-motion: reduce) {
+      .bar,.spark,.dot,.rise,.ping { animation: none; }
+      .bar{transform:scaleX(1)} .spark{stroke-dashoffset:0} .dot,.rise{opacity:1} .ping{opacity:0}
+    }"""
+
+    total_repos = stats.get("total_repos") or stats.get("public_repos") or 63
+    body = "\n".join(
+        [
+            '  <line x1="48" y1="40" x2="952" y2="40" stroke="var(--rule)"/>',
+            '  <text fill="var(--muted)" class="mono" x="48" y="28" font-size="11" letter-spacing="3.5">TELEMETRY — WHAT THE HANDS ARE DOING</text>',
+            '  <text fill="var(--muted)" class="mono" x="952" y="28" font-size="11" letter-spacing="3.5" text-anchor="end">FIG. 02</text>',
+            '  <line x1="360" y1="64" x2="360" y2="296" stroke="var(--rule)" opacity=".4"/>',
+            '  <line x1="688" y1="64" x2="688" y2="296" stroke="var(--rule)" opacity=".4"/>',
+            "",
+            '  <text fill="var(--dim)" class="mono" x="48" y="78" font-size="10" letter-spacing="2.5">LANGUAGE DISTRIBUTION · REPOS</text>',
+            '  <g class="mono" font-size="11">',
+            *bar_rows,
+            "  </g>",
+            "",
+            '  <text fill="var(--dim)" class="mono" x="392" y="78" font-size="10" letter-spacing="2.5">SHIPPING VELOCITY · 2022 → 2026</text>',
+            "  <g>",
+            '    <line x1="392" y1="252" x2="656" y2="252" stroke="var(--rule)"/>',
+            '    <polyline class="spark" points="392,240 440,234 488,216 536,192 584,154 622,114 656,92" stroke="var(--accent)" stroke-width="1.5" fill="none"/>',
+            '    <circle class="dot d1" cx="440" cy="234" r="2.5" fill="var(--bone)"/>',
+            '    <circle class="dot d2" cx="488" cy="216" r="2.5" fill="var(--bone)"/>',
+            '    <circle class="dot d3" cx="536" cy="192" r="2.5" fill="var(--bone)"/>',
+            '    <circle class="dot d4" cx="584" cy="154" r="2.5" fill="var(--bone)"/>',
+            '    <circle class="ping" cx="622" cy="114" r="4" stroke="var(--accent)" fill="none"/>',
+            '    <circle class="dot d5" cx="622" cy="114" r="3" fill="var(--accent)"/>',
+            '    <text fill="var(--dim)" class="mono" x="392" y="272" font-size="9.5" letter-spacing="1.5">\'22</text>',
+            '    <text fill="var(--dim)" class="mono" x="524" y="272" font-size="9.5" letter-spacing="1.5">\'24</text>',
+            '    <text fill="var(--dim)" class="mono" x="640" y="272" font-size="9.5" letter-spacing="1.5">\'26</text>',
+            '    <text fill="var(--muted)" class="mono dot d6" x="392" y="300" font-size="10" letter-spacing="1.5">trend — <tspan fill="var(--accent)">accelerating</tspan></text>',
+            "  </g>",
+            "",
+            "  <g>",
+            f'    <g class="rise n1"><text fill="var(--bone)" class="mono" x="716" y="118" font-size="42">{total_repos}</text><text fill="var(--muted)" class="mono" x="786" y="112" font-size="9.5" letter-spacing="2">REPOSITORIES</text></g>',
+            '    <g class="rise n2"><text fill="var(--bone)" class="mono" x="716" y="178" font-size="42">15</text><text fill="var(--muted)" class="mono" x="786" y="172" font-size="9.5" letter-spacing="2">PROJECTS DOCUMENTED</text></g>',
+            '    <g class="rise n3"><text fill="var(--bone)" class="mono" x="716" y="238" font-size="42">4</text><text fill="var(--muted)" class="mono" x="786" y="232" font-size="9.5" letter-spacing="2">DOMAINS · DATA/ML/WEB/CLI</text></g>',
+            '    <g class="rise n4"><text fill="var(--accent)" class="mono" x="714" y="298" font-size="42">∞</text><text fill="var(--muted)" class="mono" x="786" y="292" font-size="9.5" letter-spacing="2">PIPELINES &amp; QUERIES TUNED</text></g>',
+            "  </g>",
+        ]
+    )
+    write_dual(
+        "telemetry.svg",
+        "0 0 1000 330",
+        "Telemetry: language distribution, shipping velocity 2022 to 2026, repository and domain counters",
+        style,
+        body,
+    )
+
+
+def build_github_stats(stats: dict) -> None:
+    style = """    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill:var(--ink); }
+    .panel,.rule,.bar { fill:none; stroke:var(--ink); stroke-width:1; }
+    .fill { fill:var(--ink); }
+    .grow { transform:scaleX(0); transform-box:fill-box; transform-origin:left center; animation:grow .8s cubic-bezier(.2,.7,.2,1) forwards; }
+    .g2{animation-delay:.1s}.g3{animation-delay:.2s}.g4{animation-delay:.3s}.g5{animation-delay:.4s}
+    @keyframes grow { to { transform:scaleX(1); } }
+    @media (prefers-reduced-motion:reduce) { .grow { animation:none; transform:scaleX(1); } }"""
+
+    langs = stats.get("languages_by_repo") or FALLBACK_STATS["languages_by_repo"]
+    max_lang = max((c for _, c in langs), default=1) or 1
+    lang_rows = []
+    for idx, (lang, count) in enumerate(langs[:5]):
+        y_text = 105 + idx * 36
+        y_bar = 94 + idx * 36
+        fill_w = max(14, round((count / max_lang) * 215))
+        cls = "fill grow" if idx == 0 else f"fill grow g{idx+1}"
+        lang_rows.append(
+            f'    <text x="548" y="{y_text}" font-size="10">{esc(lang.upper())}</text>'
+            f'<rect class="bar" x="660" y="{y_bar}" width="270" height="12"/>'
+            f'<rect class="{cls}" x="660" y="{y_bar}" width="{fill_w}" height="12"/>'
+        )
+
+    year = dt.date.today().year
+    left_rows = [
+        ("TOTAL STARS", stats["total_stars"]),
+        (f"{year} COMMITS", stats["commits_2026"]),
+        ("TOTAL PULL REQUESTS", stats["total_prs"]),
+        ("TOTAL ISSUES", stats["total_issues"]),
+        ("CONTRIBUTED TO", stats["contributed_to"]),
+    ]
+    stat_lines = []
+    for idx, (label, val) in enumerate(left_rows):
+        y = 110 + idx * 36
+        stat_lines.append(
+            f'    <text x="52" y="{y}" font-size="11" letter-spacing="1">{label}</text>'
+            f'<text x="436" y="{y}" font-size="13" text-anchor="end">{val}</text>'
+        )
+
+    body = "\n".join(
+        [
+            '  <rect class="panel" x="24" y="20" width="456" height="270" rx="2"/>',
+            '  <rect class="panel" x="520" y="20" width="456" height="270" rx="2"/>',
+            "",
+            '  <g class="mono">',
+            '    <text x="52" y="58" font-size="15" font-weight="700" letter-spacing="2">GITHUB STATS</text>',
+            '    <line class="rule" x1="52" y1="72" x2="452" y2="72"/>',
+            *stat_lines,
+            "",
+            '    <text x="548" y="58" font-size="15" font-weight="700" letter-spacing="2">LANGUAGES BY REPOSITORY</text>',
+            '    <line class="rule" x1="548" y1="72" x2="948" y2="72"/>',
+            *lang_rows,
+            "  </g>",
+        ]
+    )
+    write_dual("github-stats.svg", "0 0 1000 310", "GitHub statistics and repository languages", style, body)
+
+
+def build_timeline() -> None:
+    style = """    .axis { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 1110; stroke-dashoffset: 1110; animation: draw 2.4s cubic-bezier(.6,0,.2,1) forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .m { opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .m1{animation-delay:.4s}.m2{animation-delay:.85s}.m3{animation-delay:1.3s}.m4{animation-delay:1.65s}.m5{animation-delay:2.0s}.m6{animation-delay:2.35s}.m7{animation-delay:2.65s}
+    .pulse { animation: pulse 2.6s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+    .ring { transform-box: fill-box; transform-origin: center; animation: ring 2.6s ease-out infinite; }
+    @keyframes ring { 0%{transform:scale(.4);opacity:.8} 80%,100%{transform:scale(3);opacity:0} }
+    @media (prefers-reduced-motion: reduce) {
+      .axis,.m,.pulse,.ring { animation: none; } .axis{stroke-dashoffset:0} .m{opacity:1} .ring{opacity:0}
+    }"""
+
+    milestones = [
+        ("m1", 100, "up", "2022", "Time-LLM trading prototype", False),
+        ("m2", 290, "down", "2023", "Char-aware NLP · PyTorch", False),
+        ("m3", 480, "up", "2024", "Board Infinity · SWE Intern", False),
+        ("m4", 665, "down", "MAR 2026", "LaunchED Global · BA Intern", False),
+        ("m5", 850, "up", "JUN–AUG 2026", "Cautio · LPU B.Tech (Hons.)", False),
+        ("m6", 1020, "down", "NOW", "NVIDIA · Data Specialist", True),
+    ]
+
+    nodes = []
+    for cls, x, pos, when, label, is_now in milestones:
+        if pos == "up":
+            line = f'<line x1="{x}" y1="121" x2="{x}" y2="96" stroke="var(--rule)"/>'
+            y_when, y_label = 74, 90
+        else:
+            line = f'<line x1="{x}" y1="129" x2="{x}" y2="154" stroke="var(--rule)"/>'
+            y_when, y_label = 172, 188
+
+        if is_now:
+            dot = (
+                f'<circle class="ring" cx="{x}" cy="125" r="4" stroke="var(--accent)" fill="none"/>'
+                f'<circle class="pulse" cx="{x}" cy="125" r="4.5" fill="var(--accent)"/>'
+            )
+        else:
+            dot = f'<circle cx="{x}" cy="125" r="4" fill="var(--bone)"/>'
+
+        nodes.append(
+            f'  <g class="m {cls}">\n'
+            f'    {dot}\n'
+            f'    {line}\n'
+            f'    <text fill="var(--accent)" class="mono" x="{x}" y="{y_when}" font-size="11" letter-spacing="2" text-anchor="middle">{esc(when)}</text>\n'
+            f'    <text fill="var(--bone)" class="mono" x="{x}" y="{y_label}" font-size="10.5" letter-spacing="1" text-anchor="middle">{esc(label)}</text>\n'
+            f'  </g>'
+        )
+
+    body = "\n".join(
+        [
+            '  <line x1="48" y1="40" x2="1152" y2="40" stroke="var(--rule)"/>',
+            '  <text fill="var(--muted)" class="mono" x="48" y="28" font-size="11" letter-spacing="3.5">THE ROUTE SO FAR</text>',
+            '  <text fill="var(--muted)" class="mono" x="1152" y="28" font-size="11" letter-spacing="3.5" text-anchor="end">FIG. 03</text>',
+            '  <line class="axis" x1="48" y1="125" x2="1158" y2="125"/>',
+            *nodes,
+            '  <g class="m m7">',
+            '    <circle cx="1152" cy="125" r="3" fill="var(--dim)"/>',
+            '    <text fill="var(--dim)" class="mono" x="1152" y="105" font-size="10" letter-spacing="2" text-anchor="end">NEXT →</text>',
+            '    <text fill="var(--dim)" class="mono" x="1152" y="150" font-size="13" text-anchor="end">scale &amp; impact</text>',
+            "  </g>",
+        ]
+    )
+    write_dual(
+        "timeline.svg",
+        "0 0 1200 250",
+        "Timeline: 2022 Time-LLM trading, 2023 character-aware NLP, 2024 Board Infinity, 2026 LaunchED Global, Cautio, LPU graduation, and NVIDIA Data Specialist",
+        style,
+        body,
+    )
+
+
+def build_experience() -> None:
+    style = """    .rise { opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
+    .a1{animation-delay:.15s} .a2{animation-delay:.35s} .a3{animation-delay:.55s} .a4{animation-delay:.75s}
+    @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; } }"""
+
+    roles = [
+        (
+            "a1",
+            42,
+            "OCT 2026–",
+            "NVIDIA · Data Specialist · Bengaluru",
+            "analyzed 500K+ GPU telemetry records with Python & SQL · +40% allocation efficiency",
+            "built 10+ executive Power BI KPI dashboards · automated ETL validation to 99.4% accuracy",
+        ),
+        (
+            "a2",
+            138,
+            "JUN–OCT '26",
+            "Cautio · Data Analyst · Bengaluru",
+            "analyzed 250K+ operational records · 8+ KPI dashboards · 45% less manual reporting",
+            "partnered across 5+ teams · root-cause bottleneck analysis lifted efficiency by 25%",
+        ),
+        (
+            "a3",
+            234,
+            "MAR–MAY '26",
+            "LaunchED Global · Business Analyst Intern · Bengaluru",
+            "built Meraki policy-management UI in React/Redux & Rails · 20+ product requirements",
+            "analyzed 50K+ records & automated SQL/Excel reports · cut manual report time by 40%",
+        ),
+        (
+            "a4",
+            330,
+            "2022 – 2026",
+            "LPU · B.Tech (Hons.) CS · Board Infinity SWE Intern ('24)",
+            "Data Science & ML focus, DevOps minor · Board Infinity C++ / DSA intern (150+ problems)",
+            "published IJSREM (2026) · JCTSA submitted · Microsoft AI-900 & Oracle OCI certified",
+        ),
+    ]
+
+    blocks = ['  <line x1="142" y1="10" x2="142" y2="386" stroke="var(--rule)" stroke-width="1" opacity=".4"/>']
+    for cls, y, when, head, line1, line2 in roles:
+        blocks.append(
+            f'  <g class="rise {cls}">\n'
+            f'    <text class="mono" x="48"  y="{y}"    font-size="11.5" fill="var(--accent)" letter-spacing="1.5">{esc(when)}</text>\n'
+            f'    <text class="mono" x="158" y="{y}"    font-size="15"   fill="var(--bone)">{esc(head)}</text>\n'
+            f'    <text class="mono" x="158" y="{y+26}" font-size="13.5" fill="var(--muted)">{esc(line1)}</text>\n'
+            f'    <text class="mono" x="158" y="{y+48}" font-size="13.5" fill="var(--muted)">{esc(line2)}</text>\n'
+            f'  </g>'
+        )
+    write_dual(
+        "experience.svg",
+        "0 0 1000 396",
+        "Experience — NVIDIA, Cautio, LaunchED Global, Board Infinity, and LPU",
+        style,
+        "\n".join(blocks),
+    )
+
+
+def build_stack() -> None:
+    style = """    .rise { opacity: 0; animation: rise .6s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { from { opacity:0;transform:translateY(6px); } to { opacity:1;transform:translateY(0); } }
+    .a1{animation-delay:.1s} .a2{animation-delay:.2s} .a3{animation-delay:.3s} .a4{animation-delay:.4s} .a5{animation-delay:.5s} .a6{animation-delay:.6s} .a7{animation-delay:.7s}
+    @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; } }"""
+
+    rows = [
+        ("a1", 32, "LANGUAGES", "Python · SQL · C++ · R · Go · TypeScript · JavaScript · Rust"),
+        ("a2", 64, "ANALYTICS", "Power BI · Tableau · Excel · MySQL · ETL Pipelines · KPI Design"),
+        ("a3", 96, "ML / AI", "PyTorch · Transformers · NLP · NumPy · scikit-learn · RAG · LLMs"),
+        ("a4", 128, "WEB", "React · Redux · Next.js · Ruby on Rails · Flask · Tailwind"),
+        ("a5", 160, "MOBILE", "Flutter · Dart · Kotlin · Android · Offline Storage"),
+        ("a6", 192, "CLOUD", "AWS (EC2, SageMaker) · Azure (AI-900) · Oracle Cloud (OCI) · Docker"),
+        ("a7", 224, "TOOLING", "Git · GitHub Actions · Streamlit · PostgreSQL · Linux · VS Code"),
+    ]
+    lines = ['  <line x1="138" y1="8" x2="138" y2="230" stroke="var(--rule)" stroke-width="1" opacity=".4"/>']
+    for cls, y, label, val in rows:
+        lines.append(
+            f'  <text class="mono rise {cls}" x="48"  y="{y}" font-size="12" fill="var(--muted)" letter-spacing="2">{esc(label)}</text>\n'
+            f'  <text class="mono rise {cls}" x="154" y="{y}" font-size="15" fill="var(--bone)">{esc(val)}</text>'
+        )
+    write_dual(
+        "stack.svg",
+        "0 0 1000 238",
+        "Stack — languages, analytics, ml/ai, web, mobile, cloud, tooling",
+        style,
+        "\n".join(lines),
+    )
+
+
+def build_footer() -> None:
+    style = """    .draw { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: d 1.6s cubic-bezier(.6,0,.2,1) forwards; }
+    @keyframes d { to { stroke-dashoffset: 0; } }
+    .dot { animation: p 2.4s ease-in-out infinite; }
+    .ring { transform-box: fill-box; transform-origin: center; animation: r 2.4s ease-out infinite; }
+    @keyframes p { 0%,100%{opacity:1} 50%{opacity:.35} }
+    @keyframes r { 0%{transform:scale(.4);opacity:.8} 80%,100%{transform:scale(2.6);opacity:0} }
+    @media (prefers-reduced-motion: reduce) { .draw,.dot,.ring{animation:none} .draw{stroke-dashoffset:0} .ring{opacity:0} }"""
+    body = """  <line class="draw" x1="48" y1="24" x2="952" y2="24"/>
+  <circle class="ring" cx="60" cy="64" r="5" stroke="var(--accent)" stroke-width="1" fill="none"/>
+  <circle class="dot" cx="60" cy="64" r="4" fill="var(--accent)"/>
+  <text class="mono" x="82" y="62" font-size="12" letter-spacing="3" fill="var(--bone)">STATUS &#8212; BUILDING</text>
+  <text class="mono" x="82" y="82" font-size="11" letter-spacing="2" fill="var(--muted)">turning telemetry, pipelines, and models into shipped systems</text>
+  <text class="mono" x="952" y="66" font-size="15" text-anchor="end" fill="var(--muted)">yunuz.codes&#160;&#160;&#183;&#160;&#160;Bengaluru, IN&#160;&#160;&#183;&#160;&#160;&#169; 2026</text>"""
+    write_dual("footer.svg", "0 0 1000 110", "Status: building. Bengaluru, India. yunuz.codes", style, body)
+
+
+def main() -> None:
+    stats = fetch_github_stats()
+    build_header()
+    build_sections()
+    build_whoami()
+    build_ecosystem()
+    build_projects()
+    build_telemetry(stats)
+    build_github_stats(stats)
+    build_timeline()
+    build_experience()
+    build_stack()
+    build_footer()
+    print(
+        f"Generated light/dark SVGs for @{USERNAME} "
+        f"(stars={stats['total_stars']}, commits={stats['commits_2026']}, "
+        f"prs={stats['total_prs']}, repos={stats['total_repos']})"
+    )
+
+
+if __name__ == "__main__":
+    main()

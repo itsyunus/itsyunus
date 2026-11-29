@@ -1,46 +1,60 @@
-import requests, datetime, json
+import datetime
+import json
+from pathlib import Path
+import requests
 
-LEETCODE_USERNAME = "yunuzcodes"  # lowercase
-year = datetime.date.today().year
+LEETCODE_USERNAME = "yunuzcodes"
+README_PATH = Path(__file__).resolve().parent / "README.md"
+START = "<!-- LEETCODE-STREAK-START -->"
+END = "<!-- LEETCODE-STREAK-END -->"
 
-query = {
-    "operationName": "userProfileCalendar",
-    "variables": {"username": LEETCODE_USERNAME, "year": year},
-    "query": """
-      query userProfileCalendar($username: String!, $year: Int) {
-        matchedUser(username: $username) {
-          userCalendar(year: $year) {
-            streak
-            submissionCalendar
+
+def main() -> None:
+    year = datetime.date.today().year
+    query = {
+        "operationName": "userProfileCalendar",
+        "variables": {"username": LEETCODE_USERNAME, "year": year},
+        "query": """
+          query userProfileCalendar($username: String!, $year: Int) {
+            matchedUser(username: $username) {
+              userCalendar(year: $year) {
+                streak
+                submissionCalendar
+              }
+            }
           }
-        }
-      }
-    """
-}
+        """,
+    }
 
-res = requests.post("https://leetcode.com/graphql", json=query, headers={
-    "Content-Type": "application/json",
-    "Referer": f"https://leetcode.com/{LEETCODE_USERNAME}/",
-})
-data = res.json()
-print(json.dumps(data, indent=2))
+    res = requests.post(
+        "https://leetcode.com/graphql",
+        json=query,
+        headers={
+            "Content-Type": "application/json",
+            "Referer": f"https://leetcode.com/{LEETCODE_USERNAME}/",
+        },
+        timeout=20,
+    )
+    data = res.json()
+    cal = data.get("data", {}).get("matchedUser", {}).get("userCalendar")
+    if not cal:
+        print("Failed to fetch LeetCode userCalendar; skipping streak update.")
+        return
 
-# Validate response
-cal = data.get("data", {}).get("matchedUser", {}).get("userCalendar")
-if not cal:
-    print("❌ Failed to fetch userCalendar. Check username or visibility.")
-    exit(1)
+    current_streak = cal.get("streak", 0)
+    content = README_PATH.read_text(encoding="utf-8")
+    if START in content and END in content:
+        new_section = (
+            f"{START}\n"
+            f'<p align="center">Current LeetCode streak: <strong>{current_streak}</strong> days</p>\n'
+            f"{END}"
+        )
+        updated = content.split(START, 1)[0] + new_section + content.split(END, 1)[1]
+        README_PATH.write_text(updated, encoding="utf-8")
+        print(f"Updated README streak: {current_streak}")
+    else:
+        print(f"Fetched LeetCode streak ({current_streak}); no streak markers in README.md.")
 
-current_streak = cal.get("streak", 0)
-# Optionally parse calendar JSON if you want daily details
-# submission_map = json.loads(cal["submissionCalendar"])
 
-# Update README
-with open("README.md", "r+") as f:
-    content = f.read()
-    start, end = "<!-- LEETCODE-STREAK-START -->", "<!-- LEETCODE-STREAK-END -->"
-    new_section = f'{start}\n<p align="center">Current LeetCode streak: <strong>{current_streak}</strong> days</p>\n{end}'
-    updated = content.split(start)[0] + new_section + content.split(end)[1]
-    f.seek(0); f.write(updated); f.truncate()
-
-print(f"✅ Updated streak: {current_streak}")
+if __name__ == "__main__":
+    main()

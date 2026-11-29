@@ -1,18 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280" fill="none" role="img" aria-labelledby="title desc"><title id="title">GitHub activity summary</title><desc id="desc">Public contribution activity, days active, and public repository count.</desc><style>
-*{box-sizing:border-box}
-text{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
-.small{font-size:12px;letter-spacing:1.5px}.body{font-size:16px}.muted{fill:var(--muted)}.dim{fill:var(--dim)}.accent{fill:var(--accent)}
-.rule{stroke:var(--rule);stroke-width:1}.paper{fill:var(--paper)}.panel{fill:var(--panel);stroke:var(--rule);stroke-width:1}
-@keyframes draw{to{stroke-dashoffset:0}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
-@keyframes march{to{stroke-dashoffset:-24}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes ping{0%{transform:scale(.7);opacity:.8}100%{transform:scale(2.3);opacity:0}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.rise{opacity:0;animation:rise .65s cubic-bezier(.2,.7,.2,1) forwards;transform-box:fill-box;transform-origin:center}
-.fade{opacity:0;animation:fade .7s ease forwards}.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.6s cubic-bezier(.6,0,.2,1) forwards}
-.pulse{animation:pulse 2.4s ease-in-out infinite}.march{stroke-dasharray:3 9;animation:march 1.5s linear infinite}
-.spin{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
-.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
-.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1s cubic-bezier(.2,.7,.2,1) forwards}
-@media(prefers-reduced-motion:reduce){.rise,.fade,.draw,.pulse,.march,.spin,.grow,.cell,.ping{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
-:root{--paper:#0d1117;--ink:#e6edf3;--muted:#9a9a9a;--dim:#707070;--rule:#353535;--accent:#b6b6b6;--panel:#111111;--soft:#171717}</style><rect class="paper" width="1000" height="280"/><path d="M38 242H962" class="draw" stroke="var(--rule)"/><g class="rise" style="animation-delay:0.12s"><text x="55" y="110" font-size="40" font-weight="700">396</text><text x="55" y="142" class="small muted">CONTRIBUTIONS / 12 MONTHS</text><rect x="55" y="174" width="250" height="1" fill="var(--rule)"/><rect x="55" y="174" width="206" height="2" fill="var(--accent)" class="grow" style="animation-delay:0.45s"/></g><g class="rise" style="animation-delay:0.3s"><text x="365" y="110" font-size="40" font-weight="700">40</text><text x="365" y="142" class="small muted">ACTIVE DAYS</text><rect x="365" y="174" width="250" height="1" fill="var(--rule)"/><rect x="365" y="174" width="170" height="2" fill="var(--accent)" class="grow" style="animation-delay:0.63s"/></g><g class="rise" style="animation-delay:0.48s"><text x="675" y="110" font-size="40" font-weight="700">52</text><text x="675" y="142" class="small muted">PUBLIC REPOSITORIES</text><rect x="675" y="174" width="250" height="1" fill="var(--rule)"/><rect x="675" y="174" width="222" height="2" fill="var(--accent)" class="grow" style="animation-delay:0.81s"/></g><text x="55" y="216" class="small dim">PUBLIC PROFILE SNAPSHOT · UPDATED WITH CONTRIBUTION CALENDAR</text></svg>
+<svg viewBox="0 0 1000 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GitHub statistics and repository languages">
+  <style>
+    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill:var(--ink); }
+    .panel,.rule,.bar { fill:none; stroke:var(--ink); stroke-width:1; }
+    .fill { fill:var(--ink); }
+    .grow { transform:scaleX(0); transform-box:fill-box; transform-origin:left center; animation:grow .8s cubic-bezier(.2,.7,.2,1) forwards; }
+    .g2{animation-delay:.1s}.g3{animation-delay:.2s}.g4{animation-delay:.3s}.g5{animation-delay:.4s}
+    @keyframes grow { to { transform:scaleX(1); } }
+    @media (prefers-reduced-motion:reduce) { .grow { animation:none; transform:scaleX(1); } }
+    :root { --bone:#FFFFFF; --muted:#FFFFFF; --dim:#FFFFFF; --rule:#FFFFFF; --accent:#FFFFFF; --ghost:#FFFFFF; --ink:#FFFFFF; --paper:#000000; }
+  </style>
+  <rect class="panel" x="24" y="20" width="456" height="270" rx="2"/>
+  <rect class="panel" x="520" y="20" width="456" height="270" rx="2"/>
+
+  <g class="mono">
+    <text x="52" y="58" font-size="15" font-weight="700" letter-spacing="2">GITHUB STATS</text>
+    <line class="rule" x1="52" y1="72" x2="452" y2="72"/>
+    <text x="52" y="110" font-size="11" letter-spacing="1">TOTAL STARS</text><text x="436" y="110" font-size="13" text-anchor="end">1</text>
+    <text x="52" y="146" font-size="11" letter-spacing="1">2026 COMMITS</text><text x="436" y="146" font-size="13" text-anchor="end">301</text>
+    <text x="52" y="182" font-size="11" letter-spacing="1">TOTAL PULL REQUESTS</text><text x="436" y="182" font-size="13" text-anchor="end">24</text>
+    <text x="52" y="218" font-size="11" letter-spacing="1">TOTAL ISSUES</text><text x="436" y="218" font-size="13" text-anchor="end">3</text>
+    <text x="52" y="254" font-size="11" letter-spacing="1">CONTRIBUTED TO</text><text x="436" y="254" font-size="13" text-anchor="end">20</text>
+
+    <text x="548" y="58" font-size="15" font-weight="700" letter-spacing="2">LANGUAGES BY REPOSITORY</text>
+    <line class="rule" x1="548" y1="72" x2="948" y2="72"/>
+    <text x="548" y="105" font-size="10">PYTHON</text><rect class="bar" x="660" y="94" width="270" height="12"/><rect class="fill grow" x="660" y="94" width="215" height="12"/>
+    <text x="548" y="141" font-size="10">TYPESCRIPT</text><rect class="bar" x="660" y="130" width="270" height="12"/><rect class="fill grow g2" x="660" y="130" width="167" height="12"/>
+    <text x="548" y="177" font-size="10">JAVASCRIPT</text><rect class="bar" x="660" y="166" width="270" height="12"/><rect class="fill grow g3" x="660" y="166" width="167" height="12"/>
+    <text x="548" y="213" font-size="10">HTML</text><rect class="bar" x="660" y="202" width="270" height="12"/><rect class="fill grow g4" x="660" y="202" width="119" height="12"/>
+    <text x="548" y="249" font-size="10">C++</text><rect class="bar" x="660" y="238" width="270" height="12"/><rect class="fill grow g5" x="660" y="238" width="96" height="12"/>
+  </g>
+</svg>
