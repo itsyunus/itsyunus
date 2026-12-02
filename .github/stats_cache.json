@@ -70,12 +70,12 @@
       1
     ]
   ],
-  "total_contributions": 445,
+  "total_contributions": 446,
   "active_days": 44,
   "recent_contributions": [
     {
       "date": "2026-12-01",
-      "count": 10
+      "count": 11
     },
     {
       "date": "2026-12-02",
@@ -202,18 +202,14 @@
     "username": "yunuzcodes",
     "current_streak": 11,
     "longest_streak": 11,
-    "total_active_days": 47,
-    "ranking": 1001732,
-    "all_solved": 179,
-    "total_submissions": 187,
+    "total_active_days": 48,
+    "ranking": 990460,
+    "all_solved": 181,
+    "total_submissions": 189,
     "easy": 47,
-    "medium": 96,
+    "medium": 98,
     "hard": 36,
     "recent_30": [
-      {
-        "date": "2026-11-02",
-        "count": 0
-      },
       {
         "date": "2026-11-03",
         "count": 0
@@ -329,6 +325,10 @@
       {
         "date": "2026-12-01",
         "count": 1
+      },
+      {
+        "date": "2026-12-02",
+        "count": 3
       }
     ]
   }
