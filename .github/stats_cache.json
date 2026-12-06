@@ -200,20 +200,16 @@
   ],
   "leetcode": {
     "username": "yunuzcodes",
-    "current_streak": 11,
-    "longest_streak": 11,
-    "total_active_days": 50,
-    "ranking": 985544,
-    "all_solved": 183,
-    "total_submissions": 191,
+    "current_streak": 12,
+    "longest_streak": 12,
+    "total_active_days": 51,
+    "ranking": 974595,
+    "all_solved": 184,
+    "total_submissions": 192,
     "easy": 48,
-    "medium": 98,
+    "medium": 99,
     "hard": 37,
     "recent_30": [
-      {
-        "date": "2026-11-06",
-        "count": 1
-      },
       {
         "date": "2026-11-07",
         "count": 1
@@ -328,6 +324,10 @@
       },
       {
         "date": "2026-12-05",
+        "count": 1
+      },
+      {
+        "date": "2026-12-06",
         "count": 0
       }
     ]
