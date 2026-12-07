@@ -70,8 +70,8 @@
       1
     ]
   ],
-  "total_contributions": 449,
-  "active_days": 46,
+  "total_contributions": 450,
+  "active_days": 47,
   "recent_contributions": [
     {
       "date": "2026-12-01",
@@ -95,7 +95,7 @@
     },
     {
       "date": "2026-12-06",
-      "count": 0
+      "count": 1
     },
     {
       "date": "2026-12-07",
@@ -200,20 +200,16 @@
   ],
   "leetcode": {
     "username": "yunuzcodes",
-    "current_streak": 12,
-    "longest_streak": 12,
-    "total_active_days": 51,
-    "ranking": 974595,
-    "all_solved": 184,
-    "total_submissions": 192,
+    "current_streak": 13,
+    "longest_streak": 13,
+    "total_active_days": 52,
+    "ranking": 975104,
+    "all_solved": 185,
+    "total_submissions": 193,
     "easy": 48,
     "medium": 99,
-    "hard": 37,
+    "hard": 38,
     "recent_30": [
-      {
-        "date": "2026-11-07",
-        "count": 1
-      },
       {
         "date": "2026-11-08",
         "count": 1
@@ -328,6 +324,10 @@
       },
       {
         "date": "2026-12-06",
+        "count": 1
+      },
+      {
+        "date": "2026-12-07",
         "count": 0
       }
     ]
