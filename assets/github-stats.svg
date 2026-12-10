@@ -19,7 +19,7 @@
     <text x="52" y="110" font-size="11" letter-spacing="1">TOTAL STARS</text><text x="436" y="110" font-size="13" text-anchor="end">1</text>
     <text x="52" y="146" font-size="11" letter-spacing="1">2026 COMMITS</text><text x="436" y="146" font-size="13" text-anchor="end">315</text>
     <text x="52" y="182" font-size="11" letter-spacing="1">TOTAL PULL REQUESTS</text><text x="436" y="182" font-size="13" text-anchor="end">23</text>
-    <text x="52" y="218" font-size="11" letter-spacing="1">TOTAL ISSUES</text><text x="436" y="218" font-size="13" text-anchor="end">3</text>
+    <text x="52" y="218" font-size="11" letter-spacing="1">TOTAL ISSUES</text><text x="436" y="218" font-size="13" text-anchor="end">5</text>
     <text x="52" y="254" font-size="11" letter-spacing="1">CONTRIBUTED TO</text><text x="436" y="254" font-size="13" text-anchor="end">21</text>
 
     <text x="548" y="58" font-size="15" font-weight="700" letter-spacing="2">LANGUAGES BY REPOSITORY</text>

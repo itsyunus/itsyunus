@@ -25,46 +25,46 @@
     <line class="rule" x1="52" y1="72" x2="452" y2="72"/>
     <text x="52" y="110" font-size="11" letter-spacing="1">CURRENT STREAK</text><text x="436" y="110" font-size="13" text-anchor="end">13 DAYS</text>
     <text x="52" y="146" font-size="11" letter-spacing="1">LONGEST STREAK</text><text x="436" y="146" font-size="13" text-anchor="end">13 DAYS</text>
-    <text x="52" y="182" font-size="11" letter-spacing="1">ACTIVE DAYS</text><text x="436" y="182" font-size="13" text-anchor="end">53</text>
-    <text x="52" y="218" font-size="11" letter-spacing="1">TOTAL SOLVED</text><text x="436" y="218" font-size="13" text-anchor="end">186</text>
-    <text x="52" y="254" font-size="11" letter-spacing="1">GLOBAL RANKING</text><text x="436" y="254" font-size="13" text-anchor="end">#965,267</text>
+    <text x="52" y="182" font-size="11" letter-spacing="1">ACTIVE DAYS</text><text x="436" y="182" font-size="13" text-anchor="end">54</text>
+    <text x="52" y="218" font-size="11" letter-spacing="1">TOTAL SOLVED</text><text x="436" y="218" font-size="13" text-anchor="end">188</text>
+    <text x="52" y="254" font-size="11" letter-spacing="1">GLOBAL RANKING</text><text x="436" y="254" font-size="13" text-anchor="end">#954,754</text>
 
     <text x="548" y="58" font-size="15" font-weight="700" letter-spacing="2">PROBLEMS BY DIFFICULTY</text>
     <line class="rule" x1="548" y1="72" x2="948" y2="72"/>
     <text x="548" y="105" font-size="10">EASY</text><rect class="bar" x="635" y="94" width="230" height="12"/><rect class="fill grow" x="635" y="94" width="59" height="12"/><text x="948" y="105" font-size="12" text-anchor="end">48</text>
-    <text x="548" y="141" font-size="10">MEDIUM</text><rect class="bar" x="635" y="130" width="230" height="12"/><rect class="fill grow g2" x="635" y="130" width="124" height="12"/><text x="948" y="141" font-size="12" text-anchor="end">100</text>
-    <text x="548" y="177" font-size="10">HARD</text><rect class="bar" x="635" y="166" width="230" height="12"/><rect class="fill grow g3" x="635" y="166" width="47" height="12"/><text x="948" y="177" font-size="12" text-anchor="end">38</text>
+    <text x="548" y="141" font-size="10">MEDIUM</text><rect class="bar" x="635" y="130" width="230" height="12"/><rect class="fill grow g2" x="635" y="130" width="124" height="12"/><text x="948" y="141" font-size="12" text-anchor="end">101</text>
+    <text x="548" y="177" font-size="10">HARD</text><rect class="bar" x="635" y="166" width="230" height="12"/><rect class="fill grow g3" x="635" y="166" width="48" height="12"/><text x="948" y="177" font-size="12" text-anchor="end">39</text>
     <line class="rule" x1="548" y1="202" x2="948" y2="202" opacity=".45"/>
-    <text x="548" y="224" font-size="9.5" letter-spacing="1.5" opacity=".75">LAST 30 DAYS · DAILY SUBMISSIONS (194 TOTAL)</text>
-    <rect x="548.0" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="561.4" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="574.8" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="588.2" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="601.6" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="615.0" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="628.4" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
-    <rect x="641.8" y="250" width="9" height="16" fill="var(--ink)" opacity="1"/>
-    <rect x="655.2" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="668.6" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="682.0" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="695.4" y="242" width="9" height="24" fill="var(--ink)" opacity="1"/>
-    <rect x="708.8" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="722.2" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
-    <rect x="735.6" y="250" width="9" height="16" fill="var(--ink)" opacity="1"/>
-    <rect x="749.0" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="762.4" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="775.8" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="789.2" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="802.6" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="816.0" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="829.4" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="842.8" y="242" width="9" height="24" fill="var(--ink)" opacity="1"/>
-    <rect x="856.2" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="869.6" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="883.0" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="896.4" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
-    <rect x="909.8" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
-    <rect x="923.2" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
+    <text x="548" y="224" font-size="9.5" letter-spacing="1.5" opacity=".75">LAST 30 DAYS · DAILY SUBMISSIONS (200 TOTAL)</text>
+    <rect x="548.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="561.4" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="574.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="588.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="601.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="615.0" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="628.4" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
+    <rect x="641.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="655.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="668.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="682.0" y="254" width="9" height="12" fill="var(--ink)" opacity="1"/>
+    <rect x="695.4" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="708.8" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="722.2" y="258" width="9" height="8" fill="var(--ink)" opacity="1"/>
+    <rect x="735.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="749.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="762.4" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="775.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="789.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="802.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="816.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="829.4" y="254" width="9" height="12" fill="var(--ink)" opacity="1"/>
+    <rect x="842.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="856.2" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="869.6" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="883.0" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="896.4" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
+    <rect x="909.8" y="259" width="9" height="7" fill="var(--ink)" opacity="1"/>
+    <rect x="923.2" y="242" width="9" height="24" fill="var(--ink)" opacity="1"/>
     <rect x="936.6" y="262" width="9" height="4" fill="var(--ink)" opacity=".22"/>
   </g>
 </svg>
