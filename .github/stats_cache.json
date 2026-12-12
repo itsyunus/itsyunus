@@ -70,8 +70,8 @@
       1
     ]
   ],
-  "total_contributions": 457,
-  "active_days": 52,
+  "total_contributions": 458,
+  "active_days": 53,
   "recent_contributions": [
     {
       "date": "2026-12-01",
@@ -119,7 +119,7 @@
     },
     {
       "date": "2026-12-12",
-      "count": 0
+      "count": 1
     },
     {
       "date": "2026-12-13",
@@ -203,17 +203,13 @@
     "current_streak": 13,
     "longest_streak": 13,
     "total_active_days": 55,
-    "ranking": 950004,
+    "ranking": 950454,
     "all_solved": 189,
     "total_submissions": 201,
     "easy": 48,
     "medium": 102,
     "hard": 39,
     "recent_30": [
-      {
-        "date": "2026-11-12",
-        "count": 1
-      },
       {
         "date": "2026-11-13",
         "count": 1
@@ -328,6 +324,10 @@
       },
       {
         "date": "2026-12-11",
+        "count": 0
+      },
+      {
+        "date": "2026-12-12",
         "count": 0
       }
     ]
