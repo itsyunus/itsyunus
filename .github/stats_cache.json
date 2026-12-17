@@ -1,6 +1,6 @@
 {
-  "total_stars": 1,
-  "commits_2026": 318,
+  "total_stars": 50,
+  "commits_2026": 323,
   "total_prs": 23,
   "total_issues": 5,
   "contributed_to": 21,
@@ -70,8 +70,8 @@
       1
     ]
   ],
-  "total_contributions": 468,
-  "active_days": 56,
+  "total_contributions": 474,
+  "active_days": 57,
   "recent_contributions": [
     {
       "date": "2026-12-01",
@@ -135,11 +135,11 @@
     },
     {
       "date": "2026-12-16",
-      "count": 2
+      "count": 7
     },
     {
       "date": "2026-12-17",
-      "count": 0
+      "count": 1
     },
     {
       "date": "2026-12-18",
@@ -202,18 +202,14 @@
     "username": "yunuzcodes",
     "current_streak": 13,
     "longest_streak": 13,
-    "total_active_days": 58,
+    "total_active_days": 59,
     "ranking": 930995,
-    "all_solved": 193,
-    "total_submissions": 205,
+    "all_solved": 194,
+    "total_submissions": 206,
     "easy": 49,
-    "medium": 104,
+    "medium": 105,
     "hard": 40,
     "recent_30": [
-      {
-        "date": "2026-11-17",
-        "count": 2
-      },
       {
         "date": "2026-11-18",
         "count": 1
@@ -328,6 +324,10 @@
       },
       {
         "date": "2026-12-16",
+        "count": 1
+      },
+      {
+        "date": "2026-12-17",
         "count": 0
       }
     ]
