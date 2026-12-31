@@ -1,6 +1,6 @@
 {
   "total_stars": 50,
-  "commits_2026": 375,
+  "commits_2026": 382,
   "total_prs": 23,
   "total_issues": 5,
   "contributed_to": 21,
@@ -70,8 +70,8 @@
       1
     ]
   ],
-  "total_contributions": 551,
-  "active_days": 70,
+  "total_contributions": 559,
+  "active_days": 71,
   "recent_contributions": [
     {
       "date": "2026-12-01",
@@ -191,11 +191,11 @@
     },
     {
       "date": "2026-12-30",
-      "count": 8
+      "count": 12
     },
     {
       "date": "2026-12-31",
-      "count": 0
+      "count": 4
     }
   ],
   "leetcode": {
@@ -203,17 +203,13 @@
     "current_streak": 13,
     "longest_streak": 13,
     "total_active_days": 69,
-    "ranking": 883914,
+    "ranking": 879124,
     "all_solved": 204,
     "total_submissions": 218,
     "easy": 53,
     "medium": 108,
     "hard": 43,
     "recent_30": [
-      {
-        "date": "2026-12-01",
-        "count": 1
-      },
       {
         "date": "2026-12-02",
         "count": 3
@@ -328,6 +324,10 @@
       },
       {
         "date": "2026-12-30",
+        "count": 0
+      },
+      {
+        "date": "2026-12-31",
         "count": 0
       }
     ]
