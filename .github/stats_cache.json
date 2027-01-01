@@ -1,9 +1,9 @@
 {
   "total_stars": 50,
-  "commits_2026": 382,
+  "commits_2026": 25,
   "total_prs": 23,
   "total_issues": 5,
-  "contributed_to": 21,
+  "contributed_to": 1,
   "total_repos": 53,
   "public_repos": 50,
   "languages_by_repo": [
@@ -70,165 +70,161 @@
       1
     ]
   ],
-  "total_contributions": 559,
-  "active_days": 71,
+  "total_contributions": 26,
+  "active_days": 1,
   "recent_contributions": [
     {
-      "date": "2026-12-01",
-      "count": 11
-    },
-    {
-      "date": "2026-12-02",
-      "count": 1
-    },
-    {
-      "date": "2026-12-03",
+      "date": "2027-12-01",
       "count": 0
     },
     {
-      "date": "2026-12-04",
-      "count": 2
-    },
-    {
-      "date": "2026-12-05",
+      "date": "2027-12-02",
       "count": 0
     },
     {
-      "date": "2026-12-06",
-      "count": 1
-    },
-    {
-      "date": "2026-12-07",
-      "count": 1
-    },
-    {
-      "date": "2026-12-08",
-      "count": 2
-    },
-    {
-      "date": "2026-12-09",
-      "count": 2
-    },
-    {
-      "date": "2026-12-10",
+      "date": "2027-12-03",
       "count": 0
     },
     {
-      "date": "2026-12-11",
-      "count": 1
-    },
-    {
-      "date": "2026-12-12",
-      "count": 2
-    },
-    {
-      "date": "2026-12-13",
+      "date": "2027-12-04",
       "count": 0
     },
     {
-      "date": "2026-12-14",
-      "count": 4
+      "date": "2027-12-05",
+      "count": 0
     },
     {
-      "date": "2026-12-15",
-      "count": 3
+      "date": "2027-12-06",
+      "count": 0
     },
     {
-      "date": "2026-12-16",
-      "count": 7
+      "date": "2027-12-07",
+      "count": 0
     },
     {
-      "date": "2026-12-17",
-      "count": 1
+      "date": "2027-12-08",
+      "count": 0
     },
     {
-      "date": "2026-12-18",
-      "count": 2
+      "date": "2027-12-09",
+      "count": 0
     },
     {
-      "date": "2026-12-19",
-      "count": 1
+      "date": "2027-12-10",
+      "count": 0
     },
     {
-      "date": "2026-12-20",
-      "count": 1
+      "date": "2027-12-11",
+      "count": 0
     },
     {
-      "date": "2026-12-21",
-      "count": 6
+      "date": "2027-12-12",
+      "count": 0
     },
     {
-      "date": "2026-12-22",
-      "count": 10
+      "date": "2027-12-13",
+      "count": 0
     },
     {
-      "date": "2026-12-23",
-      "count": 12
+      "date": "2027-12-14",
+      "count": 0
     },
     {
-      "date": "2026-12-24",
-      "count": 3
+      "date": "2027-12-15",
+      "count": 0
     },
     {
-      "date": "2026-12-25",
-      "count": 3
+      "date": "2027-12-16",
+      "count": 0
     },
     {
-      "date": "2026-12-26",
-      "count": 1
+      "date": "2027-12-17",
+      "count": 0
     },
     {
-      "date": "2026-12-27",
-      "count": 8
+      "date": "2027-12-18",
+      "count": 0
     },
     {
-      "date": "2026-12-28",
-      "count": 8
+      "date": "2027-12-19",
+      "count": 0
     },
     {
-      "date": "2026-12-29",
-      "count": 14
+      "date": "2027-12-20",
+      "count": 0
     },
     {
-      "date": "2026-12-30",
-      "count": 12
+      "date": "2027-12-21",
+      "count": 0
     },
     {
-      "date": "2026-12-31",
-      "count": 4
+      "date": "2027-12-22",
+      "count": 0
+    },
+    {
+      "date": "2027-12-23",
+      "count": 0
+    },
+    {
+      "date": "2027-12-24",
+      "count": 0
+    },
+    {
+      "date": "2027-12-25",
+      "count": 0
+    },
+    {
+      "date": "2027-12-26",
+      "count": 0
+    },
+    {
+      "date": "2027-12-27",
+      "count": 0
+    },
+    {
+      "date": "2027-12-28",
+      "count": 0
+    },
+    {
+      "date": "2027-12-29",
+      "count": 0
+    },
+    {
+      "date": "2027-12-30",
+      "count": 0
+    },
+    {
+      "date": "2027-12-31",
+      "count": 0
     }
   ],
   "leetcode": {
     "username": "yunuzcodes",
-    "current_streak": 13,
-    "longest_streak": 13,
-    "total_active_days": 69,
-    "ranking": 879124,
-    "all_solved": 204,
-    "total_submissions": 218,
-    "easy": 53,
+    "current_streak": 0,
+    "longest_streak": 0,
+    "total_active_days": 0,
+    "ranking": 879517,
+    "all_solved": 205,
+    "total_submissions": 219,
+    "easy": 54,
     "medium": 108,
     "hard": 43,
     "recent_30": [
       {
-        "date": "2026-12-02",
-        "count": 3
-      },
-      {
         "date": "2026-12-03",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-04",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-05",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-06",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-07",
@@ -236,15 +232,15 @@
       },
       {
         "date": "2026-12-08",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-09",
-        "count": 6
+        "count": 0
       },
       {
         "date": "2026-12-10",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-11",
@@ -256,19 +252,19 @@
       },
       {
         "date": "2026-12-13",
-        "count": 2
+        "count": 0
       },
       {
         "date": "2026-12-14",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-15",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-16",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-17",
@@ -280,7 +276,7 @@
       },
       {
         "date": "2026-12-19",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-20",
@@ -288,39 +284,39 @@
       },
       {
         "date": "2026-12-21",
-        "count": 2
+        "count": 0
       },
       {
         "date": "2026-12-22",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-23",
-        "count": 4
+        "count": 0
       },
       {
         "date": "2026-12-24",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-25",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-26",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-27",
-        "count": 6
+        "count": 0
       },
       {
         "date": "2026-12-28",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-29",
-        "count": 1
+        "count": 0
       },
       {
         "date": "2026-12-30",
@@ -328,6 +324,10 @@
       },
       {
         "date": "2026-12-31",
+        "count": 0
+      },
+      {
+        "date": "2027-01-01",
         "count": 0
       }
     ]
