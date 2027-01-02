@@ -1,6 +1,6 @@
 {
   "total_stars": 50,
-  "commits_2026": 25,
+  "commits_2026": 32,
   "total_prs": 23,
   "total_issues": 5,
   "contributed_to": 1,
@@ -70,8 +70,8 @@
       1
     ]
   ],
-  "total_contributions": 26,
-  "active_days": 1,
+  "total_contributions": 34,
+  "active_days": 2,
   "recent_contributions": [
     {
       "date": "2027-12-01",
@@ -200,20 +200,16 @@
   ],
   "leetcode": {
     "username": "yunuzcodes",
-    "current_streak": 0,
-    "longest_streak": 0,
-    "total_active_days": 0,
-    "ranking": 879517,
-    "all_solved": 205,
-    "total_submissions": 219,
-    "easy": 54,
-    "medium": 108,
+    "current_streak": 1,
+    "longest_streak": 1,
+    "total_active_days": 1,
+    "ranking": 874584,
+    "all_solved": 208,
+    "total_submissions": 223,
+    "easy": 56,
+    "medium": 109,
     "hard": 43,
     "recent_30": [
-      {
-        "date": "2026-12-03",
-        "count": 0
-      },
       {
         "date": "2026-12-04",
         "count": 0
@@ -328,6 +324,10 @@
       },
       {
         "date": "2027-01-01",
+        "count": 4
+      },
+      {
+        "date": "2027-01-02",
         "count": 0
       }
     ]
